@@ -1,5 +1,6 @@
 import os
 import re
+import json
 import time
 import pyotp
 import pytz
@@ -17,6 +18,7 @@ TOTP_SECRET = os.environ.get("ANGEL_TOTP_SECRET", "").strip()
 
 TELEGRAM_BOT_TOKEN = os.environ.get("FNO_TELEGRAM_TOKEN", "").strip()
 TELEGRAM_CHAT_ID = os.environ.get("FNO_TELEGRAM_CHAT_ID", "").strip()
+BROKER_CHANNEL_ID = os.environ.get("BROKER_CHANNEL_ID", "").strip()  # Optional: "-100xxxxxxxxxx"
 
 WATCHLIST = [
     {"name": "NIFTY 50", "scrip_name": "NIFTY", "exchange": "NSE", "token": "99926000", "strike_step": 50, "lot_size": 65},
@@ -36,7 +38,7 @@ MCX_LOTS = {
     "SILVERM": 5
 }
 
-# ================= 2. v2.9 UNIVERSAL DUAL-WALLET & 3-STEP LADDER ==========
+# ================= 2. v3.0 CRASH-PROOF DUAL-WALLET & 3-STEP LADDER ============
 FNO_VIRTUAL_CAPITAL = 100000.0      # ₹1,00,000 F&O Paper Trading Wallet
 EQUITY_VIRTUAL_CAPITAL = 100000.0   # ₹1,00,000 Equity Stock Calls Wallet
 EQUITY_MAX_RISK_RS = 500.0          # ஒரு Stock Call-க்கு அதிகபட்ச நஷ்டம் ₹500
@@ -59,7 +61,7 @@ MAX_DAILY_SL = 2                    # F&O-வில் ஒரு நாளைக
 INDEX_PROFIT_LOCK_RS = 1500.0       # ஒரு Index-ல் +₹1,500 லாபம் வந்தால் அன்றைக்கு Lock ஆகும்
 MAX_ADX_EXHAUSTION = 48.0           # ADX 48 தாண்டினால் Top Exhaustion-ஆக கருதி 1/5 என்ட்ரி தவிர்க்கும்
 ZING_SL_COOLDOWN_SEC = 600          # ZING Auto-Scanner-க்கு மட்டும் SL அடித்தபின் 10-Min Cooldown
-# ========================================================================
+# ============================================================================
 
 IST = pytz.timezone('Asia/Kolkata')
 sent_alerts = set()
@@ -77,6 +79,51 @@ last_update_id = 0
 
 def get_ist_now():
     return datetime.now(IST)
+
+# ================= 3. CRASH-PROOF DAILY JSON STATE PERSISTENCE ==============
+def get_state_filepath():
+    date_str = get_ist_now().strftime("%Y-%m-%d")
+    return f"zing_state_{date_str}.json"
+
+def save_daily_state():
+    try:
+        state = {
+            "active_trades": active_trades,
+            "active_equity_trades": active_equity_trades,
+            "sent_alerts": list(sent_alerts),
+            "zing_sl_cooldowns": zing_sl_cooldowns,
+            "daily_sl_limit_notified": daily_sl_limit_notified,
+            "locked_profit_indices": list(locked_profit_indices),
+            "eod_squareoff_done": eod_squareoff_done,
+            "scanner_paused": scanner_paused
+        }
+        with open(get_state_filepath(), "w", encoding="utf-8") as f:
+            json.dump(state, f, indent=2)
+    except Exception as e:
+        print("State Save Error:", e)
+
+def load_daily_state():
+    global active_trades, active_equity_trades, sent_alerts, zing_sl_cooldowns
+    global daily_sl_limit_notified, locked_profit_indices, eod_squareoff_done, scanner_paused
+    path = get_state_filepath()
+    if not os.path.exists(path):
+        return False
+    try:
+        with open(path, "r", encoding="utf-8") as f:
+            state = json.load(f)
+        active_trades = state.get("active_trades", [])
+        active_equity_trades = state.get("active_equity_trades", [])
+        sent_alerts = set(state.get("sent_alerts", []))
+        zing_sl_cooldowns = state.get("zing_sl_cooldowns", {})
+        daily_sl_limit_notified = state.get("daily_sl_limit_notified", False)
+        locked_profit_indices = set(state.get("locked_profit_indices", []))
+        eod_squareoff_done = state.get("eod_squareoff_done", False)
+        scanner_paused = state.get("scanner_paused", False)
+        return True
+    except Exception as e:
+        print("State Load Error:", e)
+        return False
+# ============================================================================
 
 def setup_telegram_menu():
     url = f"https://api.telegram.org/bot{TELEGRAM_BOT_TOKEN}/setMyCommands"
@@ -131,7 +178,7 @@ def send_telegram_document(file_path, caption=""):
 def generate_and_send_excel(smart_api=None, is_eod=True):
     now_ist = get_ist_now()
     date_str = now_ist.strftime("%Y-%m-%d")
-    filename = f"FINSIDE_ZING_v2.9_{date_str}.xlsx"
+    filename = f"FINSIDE_ZING_v3.0_{date_str}.xlsx"
 
     fno_rows = []
     for idx, t in enumerate(active_trades, start=1):
@@ -212,7 +259,7 @@ def generate_and_send_excel(smart_api=None, is_eod=True):
 
         tag = "EOD Final" if is_eod else "Live Interim"
         caption = (
-            f"📥 <b>FINSIDE ZING v2.9 {tag} Excel Report ({date_str})</b>\n"
+            f"📥 <b>FINSIDE ZING v3.0 {tag} Excel Report ({date_str})</b>\n"
             f"💼 F&O P&L: <b>₹{fno_net:,.2f}</b> | 📈 Equity P&L: <b>₹{eq_net:,.2f}</b>"
         )
         send_telegram_document(filename, caption=caption)
@@ -253,7 +300,6 @@ def load_scrip_masters():
         today = pd.to_datetime(get_ist_now().strftime('%Y-%m-%d'))
         scrip_master_df = opt_df[opt_df['expiry_dt'] >= today]
 
-        # Auto-sync live WATCHLIST lot sizes directly from Angel One ScripMaster
         for item in WATCHLIST:
             sub = scrip_master_df[(scrip_master_df['exch_seg'] == 'NFO') & (scrip_master_df['name'] == item['scrip_name'])]
             if not sub.empty and sub.iloc[0]['lotsize_int'] > 0:
@@ -620,6 +666,7 @@ def handle_broker_equity_call(smart_api, raw_text, broker_name):
                 "status": "OPEN",
                 "outcome": "OPEN"
             })
+            save_daily_state()
     except Exception as e:
         send_telegram_alert(f"⚠️ <b>{broker_name} Equity Handler Error:</b> <code>{e}</code>")
 
@@ -728,7 +775,7 @@ def handle_broker_notification(smart_api, raw_text):
         icon = "🟢" if opt_type == "CE" else "🔴"
 
         msg = (
-            f"{icon} <b>ZING v2.9 — {broker_name.upper()} CALL CONFIRMED</b>\n"
+            f"{icon} <b>ZING v3.0 — {broker_name.upper()} CALL CONFIRMED</b>\n"
             f"✅ <b>ZING Trend & Risk Filter Passed</b>\n"
             f"━━━━━━━━━━━━━━━━━━━━\n"
             f"📌 <b>Source:</b> {broker_name} Call ({exch_seg})\n"
@@ -765,6 +812,7 @@ def handle_broker_notification(smart_api, raw_text):
                 "status": "OPEN",
                 "outcome": "OPEN"
             })
+            save_daily_state()
     except Exception as e:
         send_telegram_alert(f"⚠️ <b>Broker Call Handler Error:</b> <code>{e}</code>")
 
@@ -778,21 +826,25 @@ def check_telegram_commands(smart_api):
         if not res.get("ok"):
             return
 
+        allowed_chats = {str(TELEGRAM_CHAT_ID)}
+        if BROKER_CHANNEL_ID:
+            allowed_chats.add(str(BROKER_CHANNEL_ID))
+
         for update in res.get("result", []):
             last_update_id = update["update_id"]
-            msg = update.get("message", {})
+            msg = update.get("message") or update.get("channel_post") or {}
             chat_id = str(msg.get("chat", {}).get("id", ""))
             raw_text = msg.get("text", "").strip()
             text = raw_text.lower()
 
-            if chat_id != str(TELEGRAM_CHAT_ID) or not text:
+            if chat_id not in allowed_chats or not text:
                 continue
 
             if text.startswith("/angel"):
                 handle_broker_notification(smart_api, raw_text)
 
             elif text.startswith("/status") or "status" in text:
-                lines = ["📊 <b>LIVE MARKET STATUS (v2.9 Universal Dual-Wallet)</b>\n━━━━━━━━━━━━━━━━━━━━"]
+                lines = ["📊 <b>LIVE MARKET STATUS (v3.0 Crash-Proof Dual-Wallet)</b>\n━━━━━━━━━━━━━━━━━━━━"]
                 for item in WATCHLIST:
                     df = get_candle_data(smart_api, item["exchange"], item["token"], interval="TEN_MINUTE", days=7)
                     if df is not None and len(df) > 20:
@@ -808,7 +860,7 @@ def check_telegram_commands(smart_api):
                             f"   15m Trend: {trend_txt} | 10m ADX: {round(curr['adx'], 1)}{cd_tag}"
                         )
                 state = "⏸️ PAUSED" if scanner_paused else "▶️ ACTIVE"
-                lines.append(f"\n🤖 <b>Scanner State:</b> {state} (10m Entry + 15m Trend)")
+                lines.append(f"\n🤖 <b>Scanner State:</b> {state} (Starts 9:30 AM | 10m Entry + 15m Trend)")
                 send_telegram_alert("\n".join(lines))
 
             elif text.startswith("/open") or "open" in text:
@@ -898,6 +950,7 @@ def check_telegram_commands(smart_api):
                         t["exit_time"] = now_str
                         pnl_rs = round((ltp - t["entry"]) * t["qty"], 1)
                         closed_lines.append(f"• [EQ] <code>{t['symbol']}</code> @ ₹{ltp} ({'+' if pnl_rs>=0 else ''}₹{pnl_rs})")
+                    save_daily_state()
                     send_telegram_alert("\n".join(closed_lines))
 
             elif text.startswith("/pnl") or "pnl" in text:
@@ -913,7 +966,7 @@ def check_telegram_commands(smart_api):
                 sls = sum(1 for t in active_trades if t["outcome"] == "SL")
 
                 send_telegram_alert(
-                    f"🏆 <b>TODAY'S COMBINED PERFORMANCE (v2.9)</b>\n"
+                    f"🏆 <b>TODAY'S COMBINED PERFORMANCE (v3.0)</b>\n"
                     f"━━━━━━━━━━━━━━━━━━━━\n"
                     f"💼 <b>F&O Wallet P&L:</b> {'+' if fno_net>=0 else ''}₹{fno_net:,.2f}\n"
                     f"   (Signals: {len(active_trades)} | 🎯 {targets} | 💰 {p_locks} | 🛡️ {c_exits} | 🛑 {sls})\n"
@@ -925,15 +978,17 @@ def check_telegram_commands(smart_api):
 
             elif text.startswith("/pause") or "pause" in text:
                 scanner_paused = True
+                save_daily_state()
                 send_telegram_alert("⏸️ <b>Scanner Paused!</b>")
 
             elif text.startswith("/resume") or "resume" in text:
                 scanner_paused = False
+                save_daily_state()
                 send_telegram_alert("▶️ <b>Scanner Resumed!</b>")
 
             else:
                 send_telegram_alert(
-                    "🤖 <b>FINSIDE ZING v2.9 Universal Commands:</b>\n"
+                    "🤖 <b>FINSIDE ZING v3.0 Universal Commands:</b>\n"
                     "• /virtual — ₹1,00,000 F&O Wallet P&L\n"
                     "• /equity — ₹1,00,000 Equity Stock Calls Wallet\n"
                     "• /pnl — Combined F&O + Equity Summary\n"
@@ -952,10 +1007,11 @@ def evaluate_all_strategies(smart_api, df, item):
         return
 
     now_ist = get_ist_now()
-    if now_ist.hour >= 15:
+    # Bug 2 Fix: Block ZING auto-entries before 9:30 AM (let 9:15-9:25 opening candle settle) and after 3:00 PM
+    if (now_ist.hour == 9 and now_ist.minute < 30) or now_ist.hour >= 15:
         return
 
-    is_morning_session = (now_ist.hour == 9 and now_ist.minute < 60)  # 9:15 AM - 10:00 AM
+    is_morning_session = (now_ist.hour == 9 and 30 <= now_ist.minute < 60)  # 9:30 AM - 10:00 AM
     is_vip_late_session = (now_ist.hour == 14 and now_ist.minute >= 15)
     if is_vip_late_session:
         realized_day, _ = calculate_fno_pnl()
@@ -973,6 +1029,7 @@ def evaluate_all_strategies(smart_api, df, item):
     if idx_pnl >= INDEX_PROFIT_LOCK_RS:
         if idx_name not in locked_profit_indices:
             locked_profit_indices.add(idx_name)
+            save_daily_state()
             send_telegram_alert(
                 f"🏆 <b>PROFIT LOCKED FOR {idx_name}!</b>\n"
                 f"{idx_name} reached <b>+₹{idx_pnl:,.2f}</b> today.\n"
@@ -983,6 +1040,7 @@ def evaluate_all_strategies(smart_api, df, item):
     if get_daily_sl_count() >= MAX_DAILY_SL:
         if not daily_sl_limit_notified:
             daily_sl_limit_notified = True
+            save_daily_state()
             send_telegram_alert(
                 f"🛡️ <b>F&O CAPITAL SHIELD ACTIVATED!</b>\n"
                 f"Daily F&O Max Loss Limit ({MAX_DAILY_SL} SL) reached. Equity Stock Calls remain active!"
@@ -996,7 +1054,13 @@ def evaluate_all_strategies(smart_api, df, item):
     curr = df.iloc[-2]
     prev = df.iloc[-3]
     mother = df.iloc[-4]
-    
+
+    # Bug 1 Fix: Same-Day Candle Guard (Never trigger on yesterday's 15:25 closing candle!)
+    today_str = now_ist.strftime("%Y-%m-%d")
+    candle_ts = str(curr['timestamp'])
+    if not candle_ts.startswith(today_str):
+        return
+
     candle_size = curr['high'] - curr['low']
     if curr['atr14'] > 0 and candle_size > (2.2 * curr['atr14']):
         return
@@ -1053,7 +1117,7 @@ def evaluate_all_strategies(smart_api, df, item):
     if not chosen_type:
         return
 
-    # Smart Morning Filter (9:15 - 10:00 AM): Require 2/5 Confluence OR strong trend (ADX > 28)
+    # Smart Morning Filter (9:30 - 10:00 AM): Require 2/5 Confluence OR strong trend (ADX > 28)
     if is_morning_session and len(matched_list) < 2 and adx_val <= 28:
         return
 
@@ -1063,11 +1127,12 @@ def evaluate_all_strategies(smart_api, df, item):
     if is_vip_late_session and len(matched_list) < 2:
         return
 
-    alert_id = f"{idx_name}_{chosen_type}_{curr['timestamp']}"
+    alert_id = f"{idx_name}_{chosen_type}_{candle_ts}"
     if alert_id in sent_alerts:
         return
 
     sent_alerts.add(alert_id)
+    save_daily_state()
 
     opt_symbol, opt_token, opt_ltp, live_lot = get_optimal_option(
         smart_api, item['scrip_name'], atm_strike, item['strike_step'], chosen_type, default_lot=item['lot_size']
@@ -1084,11 +1149,11 @@ def evaluate_all_strategies(smart_api, df, item):
         vip_tag = " [🌟 VIP LATE SESSION]" if is_vip_late_session else ""
         conviction = f"🔥 <b>HIGH CONVICTION ({count}/5 Confluence){vip_tag}</b>" if count >= 2 else "⚡ <b>STRONG TREND SIGNAL (1/5)</b>"
         strat_text = " + ".join(matched_list)
-        entry_t = curr['timestamp'][11:16]
+        entry_t = candle_ts[11:16]
         cap_lbl = "₹400 VIP Cap" if is_vip_late_session else "₹550 Max Cap"
 
         msg = (
-            f"{icon} <b>ZING INSTITUTIONAL v2.9 (10m Entry)</b>\n"
+            f"{icon} <b>ZING INSTITUTIONAL v3.0 (10m Entry)</b>\n"
             f"{conviction}\n"
             f"━━━━━━━━━━━━━━━━━━━━\n"
             f"📌 <b>Strategy:</b> {strat_text}\n"
@@ -1127,6 +1192,7 @@ def evaluate_all_strategies(smart_api, df, item):
                 "status": "OPEN",
                 "outcome": "OPEN"
             })
+            save_daily_state()
 
 def auto_squareoff_eod(smart_api):
     global eod_squareoff_done
@@ -1136,6 +1202,7 @@ def auto_squareoff_eod(smart_api):
     open_fno = [t for t in active_trades if t["status"] == "OPEN"]
     open_eq = [t for t in active_equity_trades if t["status"] == "OPEN"]
     if not open_fno and not open_eq:
+        save_daily_state()
         return
 
     now_str = get_ist_now().strftime("%H:%M")
@@ -1156,10 +1223,13 @@ def auto_squareoff_eod(smart_api):
         t["exit_time"] = now_str
         pnl_rs = round((ltp - t["entry"]) * t["qty"], 1)
         lines.append(f"• [EQ] <code>{t['symbol']}</code> @ ₹{ltp} ({'+' if pnl_rs>=0 else ''}₹{pnl_rs})")
+    save_daily_state()
     send_telegram_alert("\n".join(lines))
 
 def monitor_active_trades(smart_api):
     now_str = get_ist_now().strftime("%H:%M")
+    state_changed = False
+
     for trade in active_trades:
         if trade["status"] != "OPEN":
             continue
@@ -1175,6 +1245,7 @@ def monitor_active_trades(smart_api):
             trade["outcome"] = "TARGET"
             trade["exit_price"] = ltp
             trade["exit_time"] = now_str
+            state_changed = True
             profit_pts = round(ltp - trade["entry"], 1)
             profit_rs = round(profit_pts * qty, 1)
             send_telegram_alert(
@@ -1183,10 +1254,10 @@ def monitor_active_trades(smart_api):
             )
             continue
 
-        # Step 3: +13% -> Locks +10% Profit
         if stage < 3 and ltp >= trade["trail_step3"]:
             trade["trail_stage"] = 3
             trade["sl"] = trade["profit_lock_sl2"]
+            state_changed = True
             locked_rs = round((trade["profit_lock_sl2"] - trade["entry"]) * qty, 1)
             send_telegram_alert(
                 f"💎 <b>HIGH PROFIT LOCKED (+10% → SL @ ₹{trade['profit_lock_sl2']})</b>\n"
@@ -1195,10 +1266,10 @@ def monitor_active_trades(smart_api):
             )
             continue
 
-        # Step 2: +10% -> Locks +5% Profit
         if stage < 2 and ltp >= trade["trail_step2"]:
             trade["trail_stage"] = 2
             trade["sl"] = trade["profit_lock_sl1"]
+            state_changed = True
             locked_rs = round((trade["profit_lock_sl1"] - trade["entry"]) * qty, 1)
             send_telegram_alert(
                 f"💰 <b>PROFIT LOCKED (+5% → SL @ ₹{trade['profit_lock_sl1']})</b>\n"
@@ -1207,10 +1278,10 @@ def monitor_active_trades(smart_api):
             )
             continue
 
-        # Step 1: +6% -> Moves SL to Cost
         if stage == 0 and ltp >= trade["trail_step1"]:
             trade["trail_stage"] = 1
             trade["sl"] = trade["entry"]
+            state_changed = True
             send_telegram_alert(
                 f"🔒 <b>SL TRAILED TO COST (₹{trade['entry']})</b>\n"
                 f"<code>{trade['symbol']}</code> reached ₹{ltp} (+6%). Risk-Free Trade!",
@@ -1222,6 +1293,7 @@ def monitor_active_trades(smart_api):
             trade["status"] = "CLOSED"
             trade["exit_price"] = ltp
             trade["exit_time"] = now_str
+            state_changed = True
             if stage == 3:
                 trade["outcome"] = "PROFIT_LOCK_EXIT_2"
                 profit_pts = round(ltp - trade["entry"], 1)
@@ -1275,6 +1347,7 @@ def monitor_active_trades(smart_api):
             eq["outcome"] = "TARGET"
             eq["exit_price"] = ltp
             eq["exit_time"] = now_str
+            state_changed = True
             pnl_rs = round((ltp - eq["entry"]) * qty, 1)
             send_telegram_alert(
                 f"🎯 <b>EQUITY TARGET HIT! (+₹{pnl_rs})</b>\n<code>{eq['symbol']}</code> ({qty} sh) reached ₹{ltp}!",
@@ -1285,6 +1358,7 @@ def monitor_active_trades(smart_api):
         if not eq["cost_trailed"] and ltp >= eq["halfway"]:
             eq["cost_trailed"] = True
             eq["sl"] = eq["entry"]
+            state_changed = True
             send_telegram_alert(
                 f"🔒 <b>EQUITY SL TRAILED TO COST (₹{eq['entry']})</b>\n"
                 f"<code>{eq['symbol']}</code> reached 50% Target (₹{ltp}). Now Risk-Free!",
@@ -1296,6 +1370,7 @@ def monitor_active_trades(smart_api):
             eq["status"] = "CLOSED"
             eq["exit_price"] = ltp
             eq["exit_time"] = now_str
+            state_changed = True
             if eq["cost_trailed"]:
                 eq["outcome"] = "COST_EXIT"
                 send_telegram_alert(
@@ -1310,6 +1385,9 @@ def monitor_active_trades(smart_api):
                     reply_to_msg_id=eq["msg_id"]
                 )
 
+    if state_changed:
+        save_daily_state()
+
 def send_eod_report(smart_api=None):
     fno_r, fno_u = calculate_fno_pnl(smart_api)
     fno_net = round(fno_r + fno_u, 2)
@@ -1319,7 +1397,7 @@ def send_eod_report(smart_api=None):
     p_locks = sum(1 for t in active_trades if t['outcome'] in ('PROFIT_LOCK_EXIT_1', 'PROFIT_LOCK_EXIT_2'))
 
     report = (
-        f"📊 <b>FINSIDE ZING v2.9 - DUAL-WALLET EOD REPORT</b>\n"
+        f"📊 <b>FINSIDE ZING v3.0 - DUAL-WALLET EOD REPORT</b>\n"
         f"━━━━━━━━━━━━━━━━━━━━\n"
         f"💼 <b>F&O Wallet (₹1L):</b> <b>{'+' if fno_net>=0 else ''}₹{fno_net:,.2f}</b> (Balance: ₹{FNO_VIRTUAL_CAPITAL + fno_net:,.2f})\n"
         f"   • Signals: {len(active_trades)} | 🎯 {sum(1 for t in active_trades if t['outcome']=='TARGET')} | 💰 {p_locks} | 🛡️ {sum(1 for t in active_trades if t['outcome']=='COST_EXIT')} | 🛑 {sum(1 for t in active_trades if t['outcome']=='SL')}\n\n"
@@ -1345,13 +1423,16 @@ def run_scanner():
 
     setup_telegram_menu()
     load_scrip_masters()
+    restored = load_daily_state()
     nifty_lot = WATCHLIST[0]["lot_size"]
     bn_lot = WATCHLIST[1]["lot_size"]
+    restore_tag = f" | 🔄 State Restored ({len(active_trades)} F&O, {len(active_equity_trades)} EQ)" if restored else ""
+
     send_telegram_alert(
-        f"🚀 <b>FINSIDE ZING Institutional v2.9 (Universal Dual-Wallet) Active!</b>\n"
-        f"⏱️ <b>Timeframe:</b> 10-Min Entry + 15-Min Trend (NIFTY Lot: {nifty_lot} | BN Lot: {bn_lot})\n"
-        f"🔒 <b>3-Step Ladder:</b> +6% Cost → +10% locks +5% → +13% locks +10% → +15% Target\n"
-        f"📲 <b>Brokers:</b> Angel One + Alice Blue (Cooldown bypassed for Broker calls)"
+        f"🚀 <b>FINSIDE ZING Institutional v3.0 (Crash-Proof Dual-Wallet) Active!</b>\n"
+        f"⏱️ <b>Entry Window:</b> 9:30 AM – 3:00 PM | 10m Entry + 15m Trend (NIFTY: {nifty_lot} | BN: {bn_lot})\n"
+        f"🔒 <b>Protections:</b> Same-Day Candle Guard + Daily JSON Memory{restore_tag}\n"
+        f"📲 <b>Brokers:</b> Angel One + Alice Blue (Channel ID: {'Linked ✅' if BROKER_CHANNEL_ID else 'Direct Only'})"
     )
     
     while True:
