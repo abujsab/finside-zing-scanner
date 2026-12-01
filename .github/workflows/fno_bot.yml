@@ -32,5 +32,6 @@ jobs:
           ANGEL_TOTP_SECRET: ${{ secrets.ANGEL_TOTP_SECRET }}
           FNO_TELEGRAM_TOKEN: ${{ secrets.FNO_TELEGRAM_TOKEN }}
           FNO_TELEGRAM_CHAT_ID: ${{ secrets.FNO_TELEGRAM_CHAT_ID }}
+          BROKER_CHANNEL_ID: ${{ secrets.BROKER_CHANNEL_ID }}
         run: |
           python finside_zing_pa.py
