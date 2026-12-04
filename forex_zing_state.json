@@ -1,24 +1,8 @@
 {
-  "balance": 10593.12,
+  "balance": 10769.45,
   "paused": false,
   "last_update_id": 604215581,
-  "open_trades": [
-    {
-      "pair": "USD/JPY",
-      "side": "BUY",
-      "strategy": "1H Trend + 15M EMA Cross",
-      "session": "Asian / Sydney Session",
-      "entry": 160.867,
-      "sl": 160.753,
-      "target": 161.058,
-      "units": 923.21,
-      "time": "2026-12-03 06:51 IST",
-      "exit": 0.0,
-      "pnl": 0.0,
-      "reason": "",
-      "closed_time": ""
-    }
-  ],
+  "open_trades": [],
   "closed_trades": [
     {
       "pair": "EUR/USD",
@@ -409,12 +393,27 @@
       "pnl": 173.68,
       "reason": "Target Hit \ud83c\udfaf",
       "closed_time": "2026-12-04 05:30 IST"
+    },
+    {
+      "pair": "USD/JPY",
+      "side": "BUY",
+      "strategy": "1H Trend + 15M EMA Cross",
+      "session": "Asian / Sydney Session",
+      "entry": 160.867,
+      "sl": 160.753,
+      "target": 161.058,
+      "units": 923.21,
+      "time": "2026-12-03 06:51 IST",
+      "exit": 161.058,
+      "pnl": 176.33,
+      "reason": "Target Hit \ud83c\udfaf",
+      "closed_time": "2026-12-04 07:26 IST"
     }
   ],
   "last_prices": {
-    "XAU/USD": 3731.02648,
-    "EUR/USD": 1.0814,
-    "GBP/USD": 1.29665,
-    "USD/JPY": 160.99975
+    "XAU/USD": 3731.69437,
+    "EUR/USD": 1.08126,
+    "GBP/USD": 1.29664,
+    "USD/JPY": 161.06737
   }
 }
