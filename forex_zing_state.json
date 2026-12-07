@@ -1,37 +1,18 @@
 {
-  "balance": 10412.33,
+  "balance": 10203.04,
   "paused": false,
   "last_update_id": 604215582,
   "open_trades": [
     {
-      "pair": "GBP/USD",
+      "pair": "USD/JPY",
       "side": "SELL",
       "strategy": "1H Trend + 15M EMA Cross",
       "session": "Asian / Sydney Session",
-      "entry": 1.29821,
-      "sl": 1.29896,
-      "target": 1.29695,
-      "units": 140233.33,
-      "time": "2026-12-07 07:06 IST",
-      "exit": 0.0,
-      "pnl": 0.0,
-      "reason": "",
-      "closed_time": ""
-    },
-    {
-      "pair": "EUR/USD",
-      "side": "SELL",
-      "strategy": "1H Trend + 15M EMA Cross",
-      "session": "Asian / Sydney Session",
-      "entry": 1.08211,
-      "sl": 1.08292,
-      "target": 1.08076,
-      "units": 128547.28,
-      "time": "2026-12-07 07:40 IST",
-      "exit": 0.0,
-      "pnl": 0.0,
-      "reason": "",
-      "closed_time": ""
+      "entry": 160.751,
+      "sl": 160.832,
+      "target": 160.615,
+      "units": 1259.63,
+      "time": "2026-12-07 11:56 IST"
     }
   ],
   "closed_trades": [
@@ -529,12 +510,42 @@
       "pnl": -105.17,
       "reason": "Stop-Loss Hit",
       "closed_time": "2026-12-07 07:10 IST"
+    },
+    {
+      "pair": "EUR/USD",
+      "side": "SELL",
+      "strategy": "1H Trend + 15M EMA Cross",
+      "session": "Asian / Sydney Session",
+      "entry": 1.08211,
+      "sl": 1.08292,
+      "target": 1.08076,
+      "units": 128547.28,
+      "time": "2026-12-07 07:40 IST",
+      "exit": 1.08292,
+      "pnl": -104.12,
+      "reason": "Stop-Loss Hit",
+      "closed_time": "2026-12-07 11:55 IST"
+    },
+    {
+      "pair": "GBP/USD",
+      "side": "SELL",
+      "strategy": "1H Trend + 15M EMA Cross",
+      "session": "Asian / Sydney Session",
+      "entry": 1.29821,
+      "sl": 1.29896,
+      "target": 1.29695,
+      "units": 140233.33,
+      "time": "2026-12-07 07:06 IST",
+      "exit": 1.29896,
+      "pnl": -105.17,
+      "reason": "Stop-Loss Hit",
+      "closed_time": "2026-12-07 11:56 IST"
     }
   ],
   "last_prices": {
-    "XAU/USD": 3772.09171,
-    "EUR/USD": 1.08258,
-    "GBP/USD": 1.29889,
-    "USD/JPY": 160.82881
+    "XAU/USD": 3766.65573,
+    "EUR/USD": 1.08298,
+    "GBP/USD": 1.29931,
+    "USD/JPY": 160.75095
   }
 }
