@@ -1,69 +1,8 @@
 {
-  "balance": 10661.76,
+  "balance": 10517.5,
   "paused": false,
   "last_update_id": 604215582,
-  "open_trades": [
-    {
-      "pair": "GBP/USD",
-      "side": "BUY",
-      "strategy": "1H Trend + 15M EMA Cross",
-      "session": "Asian / Sydney Session",
-      "entry": 1.29923,
-      "sl": 1.29862,
-      "target": 1.30025,
-      "units": 174782.95,
-      "time": "2026-12-05 07:36 IST",
-      "exit": 0.0,
-      "pnl": 0.0,
-      "reason": "",
-      "closed_time": ""
-    },
-    {
-      "pair": "USD/JPY",
-      "side": "SELL",
-      "strategy": "1H Trend + 15M EMA Cross",
-      "session": "Asian / Sydney Session",
-      "entry": 160.692,
-      "sl": 160.743,
-      "target": 160.607,
-      "units": 2090.54,
-      "time": "2026-12-05 11:56 IST",
-      "exit": 0.0,
-      "pnl": 0.0,
-      "reason": "",
-      "closed_time": ""
-    },
-    {
-      "pair": "XAU/USD",
-      "side": "BUY",
-      "strategy": "1H Trend + 15M EMA Cross",
-      "session": "Asian / Sydney Session",
-      "entry": 3790.52,
-      "sl": 3790.18,
-      "target": 3791.08,
-      "units": 313.58,
-      "time": "2026-12-05 12:25 IST",
-      "exit": 0.0,
-      "pnl": 0.0,
-      "reason": "",
-      "closed_time": ""
-    },
-    {
-      "pair": "EUR/USD",
-      "side": "BUY",
-      "strategy": "1H Trend + 15M EMA Cross",
-      "session": "Asian / Sydney Session",
-      "entry": 1.08307,
-      "sl": 1.08255,
-      "target": 1.08394,
-      "units": 205033.85,
-      "time": "2026-12-06 08:45 IST",
-      "exit": 0.0,
-      "pnl": 0.0,
-      "reason": "",
-      "closed_time": ""
-    }
-  ],
+  "open_trades": [],
   "closed_trades": [
     {
       "pair": "EUR/USD",
@@ -484,12 +423,72 @@
       "pnl": -107.69,
       "reason": "Stop-Loss Hit",
       "closed_time": "2026-12-04 13:31 IST"
+    },
+    {
+      "pair": "XAU/USD",
+      "side": "BUY",
+      "strategy": "1H Trend + 15M EMA Cross",
+      "session": "Asian / Sydney Session",
+      "entry": 3790.52,
+      "sl": 3790.18,
+      "target": 3791.08,
+      "units": 313.58,
+      "time": "2026-12-05 12:25 IST",
+      "exit": 3791.08,
+      "pnl": 175.6,
+      "reason": "Target Hit \ud83c\udfaf",
+      "closed_time": "2026-12-07 05:30 IST"
+    },
+    {
+      "pair": "EUR/USD",
+      "side": "BUY",
+      "strategy": "1H Trend + 15M EMA Cross",
+      "session": "Asian / Sydney Session",
+      "entry": 1.08307,
+      "sl": 1.08255,
+      "target": 1.08394,
+      "units": 205033.85,
+      "time": "2026-12-06 08:45 IST",
+      "exit": 1.08255,
+      "pnl": -106.62,
+      "reason": "Stop-Loss Hit",
+      "closed_time": "2026-12-07 05:31 IST"
+    },
+    {
+      "pair": "GBP/USD",
+      "side": "BUY",
+      "strategy": "1H Trend + 15M EMA Cross",
+      "session": "Asian / Sydney Session",
+      "entry": 1.29923,
+      "sl": 1.29862,
+      "target": 1.30025,
+      "units": 174782.95,
+      "time": "2026-12-05 07:36 IST",
+      "exit": 1.29862,
+      "pnl": -106.62,
+      "reason": "Stop-Loss Hit",
+      "closed_time": "2026-12-07 05:31 IST"
+    },
+    {
+      "pair": "USD/JPY",
+      "side": "SELL",
+      "strategy": "1H Trend + 15M EMA Cross",
+      "session": "Asian / Sydney Session",
+      "entry": 160.692,
+      "sl": 160.743,
+      "target": 160.607,
+      "units": 2090.54,
+      "time": "2026-12-05 11:56 IST",
+      "exit": 160.743,
+      "pnl": -106.62,
+      "reason": "Stop-Loss Hit",
+      "closed_time": "2026-12-07 05:31 IST"
     }
   ],
   "last_prices": {
-    "XAU/USD": 3790.50628,
-    "EUR/USD": 1.08302,
-    "GBP/USD": 1.2993,
-    "USD/JPY": 160.69965
+    "XAU/USD": 3810.92205,
+    "EUR/USD": 1.08209,
+    "GBP/USD": 1.2985,
+    "USD/JPY": 160.75061
   }
 }
