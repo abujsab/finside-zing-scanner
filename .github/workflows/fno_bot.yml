@@ -1,37 +1,49 @@
-name: FINSIDE ZING Institutional Scanner
+name: FINSIDE ZING Institutional v3.1
 
 on:
+  schedule:
+    # Runs Monday to Friday at 9:00 AM IST (03:30 UTC)
+    - cron: '30 3 * * 1-5'
   workflow_dispatch:
 
 concurrency:
-  group: zing-live-scanner
+  group: zing-scanner-live
   cancel-in-progress: false
 
 jobs:
-  run-scanner:
+  run-zing-scanner:
     runs-on: ubuntu-latest
-    timeout-minutes: 355
+    timeout-minutes: 420
+
     steps:
-      - name: Checkout repository
+      - name: Checkout Repository
         uses: actions/checkout@v4
 
-      - name: Set up Python
+      - name: Set up Python 3.11
         uses: actions/setup-python@v5
         with:
           python-version: '3.11'
 
-      - name: Install required libraries
-        run: |
-          pip install smartapi-python pyotp pytz requests numpy pandas logzero websocket-client openpyxl
+      - name: Restore Daily JSON State Cache
+        uses: actions/cache@v4
+        with:
+          path: zing_state_*.json
+          key: zing-state-${{ github.run_id }}
+          restore-keys: |
+            zing-state-
 
-      - name: Run ZING Signal Scanner
+      - name: Install Dependencies
+        run: |
+          pip install --upgrade pip
+          pip install smartapi-python pyotp pytz requests numpy pandas openpyxl logzero websocket-client
+
+      - name: Run FINSIDE ZING v3.1
         env:
           ANGEL_API_KEY: ${{ secrets.ANGEL_API_KEY }}
           ANGEL_CLIENT_ID: ${{ secrets.ANGEL_CLIENT_ID }}
           ANGEL_PASSWORD: ${{ secrets.ANGEL_PASSWORD }}
           ANGEL_TOTP_SECRET: ${{ secrets.ANGEL_TOTP_SECRET }}
-          FNO_TELEGRAM_TOKEN: ${{ secrets.FNO_TELEGRAM_TOKEN }}
-          FNO_TELEGRAM_CHAT_ID: ${{ secrets.FNO_TELEGRAM_CHAT_ID }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
           BROKER_CHANNEL_ID: ${{ secrets.BROKER_CHANNEL_ID }}
-        run: |
-          python finside_zing_pa.py
+        run: python finside_zing_pa.py
