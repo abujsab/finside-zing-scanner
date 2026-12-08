@@ -32,6 +32,17 @@
       "pnl": 0.0,
       "reason": "",
       "closed_time": ""
+    },
+    {
+      "pair": "GBP/USD",
+      "side": "BUY",
+      "strategy": "1H Trend + 15M EMA Cross",
+      "session": "Asian / Sydney Session",
+      "entry": 1.29977,
+      "sl": 1.29909,
+      "target": 1.30091,
+      "units": 150506.76,
+      "time": "2026-12-08 12:36 IST"
     }
   ],
   "closed_trades": [
@@ -637,9 +648,9 @@
     }
   ],
   "last_prices": {
-    "XAU/USD": 3786.75618,
-    "EUR/USD": 1.08706,
-    "GBP/USD": 1.2992,
-    "USD/JPY": 160.45994
+    "XAU/USD": 3789.74078,
+    "EUR/USD": 1.08758,
+    "GBP/USD": 1.29977,
+    "USD/JPY": 160.42651
   }
 }
