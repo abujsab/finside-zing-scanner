@@ -16,7 +16,7 @@ CLIENT_ID = os.environ.get("ANGEL_CLIENT_ID", "").strip()
 PASSWORD = os.environ.get("ANGEL_PASSWORD", "").strip()
 TOTP_SECRET = os.environ.get("ANGEL_TOTP_SECRET", "").strip()
 
-TELEGRAM_BOT_TOKEN = os.environ.get("TELEGRAM_BOT_TOKEN", "").strip()
+TELEGRAM_BOT_TOKEN = os.environ.get("FNO_TELEGRAM_TOKEN", "").strip()
 TELEGRAM_CHAT_ID = os.environ.get("TELEGRAM_CHAT_ID", "").strip()
 BROKER_CHANNEL_ID = os.environ.get("BROKER_CHANNEL_ID", "").strip()
 
@@ -455,7 +455,6 @@ def parse_broker_message(raw_text):
         return {"status": "NO_BUY"}
 
     # Pattern A: Alice Blue Format
-    # Example: Trading Idea Intraday STOCK Trade BUY - Strike Price Name - DIVISLAB Entry - 12820 Target - 12850 & 12900 SL - 12780
     if is_alice:
         sym_m = re.search(r"Strike Price Name\s*[-:]\s*([A-Z0-9&-]+)", text, re.IGNORECASE)
         ent_m = re.search(r"Entry\s*[-:]\s*₹?\s*([\d.]+)", text, re.IGNORECASE)
@@ -474,7 +473,6 @@ def parse_broker_message(raw_text):
         return {"status": "PARSE_FAILED", "broker": "Alice Blue"}
 
     # Pattern B: Angel One Option Format
-    # Example: Buy: NIFTY (01 Dec 2026 PE 25700.00) Recommended Price: ₹126.00 - ₹131.00. Stop Loss: ₹80.00. Target Price: ₹240.00.
     opt_m = re.search(r"Buy:\s*(NIFTY|BANKNIFTY)\s*\(\d+\s+[A-Za-z]+\s+\d+\s+(CE|PE)\s+([\d.]+)\)", text, re.IGNORECASE)
     rec_m = re.search(r"Recommended Price:\s*₹?\s*([\d.]+)(?:\s*-\s*₹?\s*([\d.]+))?", text, re.IGNORECASE)
     sl_m = re.search(r"Stop Loss:\s*₹?\s*([\d.]+)", text, re.IGNORECASE)
@@ -495,7 +493,6 @@ def parse_broker_message(raw_text):
         }
 
     # Pattern C: Angel One Equity Stock Format
-    # Example: Buy: ICICIBANK Recommended Price: ₹1637.50 - ₹1638.00. Stop Loss: ₹1605.00. Target Price: ₹1689.00.
     eq_m = re.search(r"Buy:\s*([A-Z0-9&-]+)\s+Recommended Price:", text, re.IGNORECASE)
     if eq_m and rec_m and sl_m and tgt_m:
         entry_val = float(rec_m.group(2)) if rec_m.group(2) else float(rec_m.group(1))
@@ -553,7 +550,6 @@ def handle_broker_call(smart_api, raw_text, state):
             send_telegram(f"🚫 <b>{parsed['broker']} F&O Skipped:</b> Live price ₹{ltp} outside SL ₹{parsed['sl']} – Target ₹{parsed['target']}.")
             return
 
-        # Cap SL to ₹550 max risk per lot
         max_sl_pts = FNO_MAX_SL_RUPEES / lot_size
         capped_sl = round(max(parsed["sl"], ltp - max_sl_pts), 1)
 
@@ -599,7 +595,6 @@ def handle_broker_call(smart_api, raw_text, state):
         send_telegram(f"⚠️ <b>{parsed['broker']} Stock Not Found on NSE:</b> {sym}")
         return
 
-    # Check 15m Trend Filter
     trend_15m, adx15 = get_15m_trend(smart_api, "NSE", eq_token)
     if trend_15m == "BEARISH":
         send_telegram(f"🚫 <b>{parsed['broker']} Equity Call Rejected by ZING Filter!</b>\n{sym} 15m Trend is BEARISH 🔴 (ADX: {adx15})")
@@ -647,7 +642,6 @@ def monitor_open_positions(smart_api, state):
     now_ist = get_ist_now()
     state_changed = False
 
-    # 1. Monitor F&O Trades (3-Step Trailing Profit Ladder)
     fno = state["fno_wallet"]
     remaining_fno = []
     for t in fno["open_trades"]:
@@ -661,7 +655,6 @@ def monitor_open_positions(smart_api, state):
         lot = t["lot_size"]
         pct_gain = ((ltp - entry) / entry) * 100.0
 
-        # Update 3-Step Trailing SL
         if pct_gain >= 13.0 and t["trail_stage"] < 3:
             t["trail_stage"] = 3
             t["sl"] = round(entry * 1.10, 1)
@@ -728,7 +721,6 @@ def monitor_open_positions(smart_api, state):
 
     fno["open_trades"] = remaining_fno
 
-    # 2. Monitor Equity Trades
     eq_w = state["equity_wallet"]
     remaining_eq = []
     for t in eq_w["open_trades"]:
@@ -787,7 +779,6 @@ def process_telegram_updates(smart_api, state):
         state["last_update_id"] = upd["update_id"]
         save_daily_state(state)
 
-        # 1. Channel Post from ZING Broker Feed
         ch_post = upd.get("channel_post")
         if ch_post:
             ch_id = str(ch_post.get("chat", {}).get("id", ""))
@@ -796,7 +787,6 @@ def process_telegram_updates(smart_api, state):
                 handle_broker_call(smart_api, txt, state)
             continue
 
-        # 2. Direct Message from User
         msg = upd.get("message")
         if not msg:
             continue
@@ -808,7 +798,6 @@ def process_telegram_updates(smart_api, state):
         if not text:
             continue
 
-        # Allow manual /angel command in personal chat too
         if text.lower().startswith("/angel"):
             handle_broker_call(smart_api, text, state)
             continue
@@ -819,7 +808,7 @@ def process_telegram_updates(smart_api, state):
             lines = ["📊 <b>LIVE MARKET STATUS (v3.1 Institutional)</b>", "━━━━━━━━━━━━━━━━━━━━"]
             for idx, item in enumerate(WATCHLIST):
                 if idx > 0:
-                    time.sleep(0.6)  # v3.1 API Rate-Limit Fix
+                    time.sleep(0.6)
                 df10 = get_candles(smart_api, item["exchange"], item["token"], interval="TEN_MINUTE", days=5)
                 time.sleep(0.4)
                 trend_15m, _ = get_15m_trend(smart_api, item["exchange"], item["token"])
@@ -1015,18 +1004,13 @@ def run_bot():
         try:
             now_ist = get_ist_now()
 
-            # EOD Cutoff at 3:30 PM IST
             if now_ist.hour > 15 or (now_ist.hour == 15 and now_ist.minute >= 30):
                 generate_eod_report(smart_api, state)
                 break
 
-            # Process Telegram Commands & Broker Channel Feed every loop (~5s)
             process_telegram_updates(smart_api, state)
-
-            # Monitor Open Positions for Target / SL / 3-Step Trail
             monitor_open_positions(smart_api, state)
 
-            # Run 10m Strategy Evaluation once per minute
             if now_ist.minute != last_scan_min:
                 last_scan_min = now_ist.minute
                 for idx, item in enumerate(WATCHLIST):
