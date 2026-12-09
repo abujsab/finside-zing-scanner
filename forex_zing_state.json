@@ -12,7 +12,11 @@
       "sl": 3758.17,
       "target": 3786.36,
       "units": 9.87,
-      "time": "2026-12-09 13:20 IST"
+      "time": "2026-12-09 13:20 IST",
+      "exit": 0.0,
+      "pnl": 0.0,
+      "reason": "",
+      "closed_time": ""
     },
     {
       "pair": "GBP/USD",
@@ -23,7 +27,11 @@
       "sl": 1.30201,
       "target": 1.30409,
       "units": 133778.21,
-      "time": "2026-12-09 13:21 IST"
+      "time": "2026-12-09 13:21 IST",
+      "exit": 0.0,
+      "pnl": 0.0,
+      "reason": "",
+      "closed_time": ""
     }
   ],
   "closed_trades": [
@@ -719,9 +727,9 @@
     }
   ],
   "last_prices": {
-    "XAU/USD": 3768.74015,
-    "EUR/USD": 1.08656,
-    "GBP/USD": 1.30279,
-    "USD/JPY": 161.21442
+    "XAU/USD": 3772.40011,
+    "EUR/USD": 1.08643,
+    "GBP/USD": 1.30259,
+    "USD/JPY": 161.22446
   }
 }
