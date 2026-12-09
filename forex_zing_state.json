@@ -27,7 +27,11 @@
       "sl": 1.08685,
       "target": 1.08541,
       "units": 191975.19,
-      "time": "2026-12-09 09:35 IST"
+      "time": "2026-12-09 09:35 IST",
+      "exit": 0.0,
+      "pnl": 0.0,
+      "reason": "",
+      "closed_time": ""
     }
   ],
   "closed_trades": [
@@ -693,9 +697,9 @@
     }
   ],
   "last_prices": {
-    "XAU/USD": 3779.18628,
-    "EUR/USD": 1.08631,
-    "GBP/USD": 1.30177,
-    "USD/JPY": 160.87454
+    "XAU/USD": 3779.82633,
+    "EUR/USD": 1.08627,
+    "GBP/USD": 1.30178,
+    "USD/JPY": 160.91926
   }
 }
