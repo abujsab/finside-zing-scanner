@@ -2,7 +2,19 @@
   "balance": 10471.37,
   "paused": false,
   "last_update_id": 604215582,
-  "open_trades": [],
+  "open_trades": [
+    {
+      "pair": "EUR/USD",
+      "side": "BUY",
+      "strategy": "1H Trend + 15M EMA Cross",
+      "session": "Asian / Sydney Session",
+      "entry": 1.08673,
+      "sl": 1.08622,
+      "target": 1.08757,
+      "units": 205320.98,
+      "time": "2026-12-09 07:35 IST"
+    }
+  ],
   "closed_trades": [
     {
       "pair": "EUR/USD",
@@ -651,9 +663,9 @@
     }
   ],
   "last_prices": {
-    "XAU/USD": 3745.66336,
-    "EUR/USD": 1.08678,
-    "GBP/USD": 1.30214,
-    "USD/JPY": 160.90399
+    "XAU/USD": 3750.88095,
+    "EUR/USD": 1.08673,
+    "GBP/USD": 1.3022,
+    "USD/JPY": 160.92707
   }
 }
