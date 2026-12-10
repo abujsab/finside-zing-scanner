@@ -6,7 +6,7 @@ import urllib.parse
 from datetime import datetime, timezone, timedelta
 
 # ==============================================================================
-# FINSIDE ZING FOREX & GOLD 24/5 SCANNER (PRO RISK & SESSION SHIELD EDITION)
+# FINSIDE ZING FOREX & GOLD 24/5 SCANNER (PRO RISK & MIGRATION EDITION)
 # ==============================================================================
 
 TWELVE_DATA_API_KEY = os.environ.get("TWELVE_DATA_API_KEY", "").strip()
@@ -19,7 +19,6 @@ INITIAL_CAPITAL = 10000.0
 RISK_PER_TRADE_PCT = 0.01  # 1% risk per virtual trade
 MAX_DAILY_SL_LIMIT = 3     # Stop new trades for the day after 3 SL hits
 
-# Minimum SL floors to avoid tight-ATR whipsaws during low-volatility periods
 MIN_SL_FLOOR = {
     "XAU/USD": 3.00,     # Minimum $3.00 SL for Gold
     "USD/JPY": 0.120,    # Minimum 12 pips for USD/JPY
@@ -38,11 +37,11 @@ def is_forex_market_open():
     wd = now_ist.weekday()  # Mon=0 ... Sun=6
     hr = now_ist.hour
     minute = now_ist.minute
-    if wd == 6:  # Sunday closed
+    if wd == 6:
         return False
-    if wd == 5 and (hr > 2 or (hr == 2 and minute >= 30)):  # Saturday after 2:30 AM IST
+    if wd == 5 and (hr > 2 or (hr == 2 and minute >= 30)):
         return False
-    if wd == 0 and (hr < 2 or (hr == 2 and minute < 30)):  # Monday before 2:30 AM IST
+    if wd == 0 and (hr < 2 or (hr == 2 and minute < 30)):
         return False
     return True
 
@@ -60,11 +59,16 @@ def get_session_tag():
 
 
 def is_pair_allowed_in_current_session(symbol):
-    """Restrict EUR/USD & GBP/USD to active London/NY hours (12:00 - 23:00 IST) to avoid Asian fakeouts."""
+    """Restrict EUR/USD & GBP/USD to active London/NY hours (12:00 - 23:00 IST)."""
     if symbol in ["EUR/USD", "GBP/USD"]:
         hr = get_ist_now().hour
         return 12 <= hr < 23
     return True
+
+
+def get_trade_symbol(trade):
+    """Safely extracts symbol/pair from both old and new trade dictionaries."""
+    return trade.get("symbol") or trade.get("pair") or "Unknown"
 
 
 def send_telegram(text, chat_id=None):
@@ -118,14 +122,47 @@ def load_state():
         try:
             with open(STATE_FILE, "r") as f:
                 data = json.load(f)
-                for k, v in default_state.items():
-                    if k not in data:
-                        data[k] = v
-                # Reset daily SL counter on a new IST day
-                if data.get("daily_sl_date") != today_str:
-                    data["daily_sl_date"] = today_str
-                    data["daily_sl_count"] = 0
-                return data
+
+            # Migrate legacy balance keys if present
+            if "capital" not in data:
+                for legacy_key in ["balance", "current_balance", "wallet"]:
+                    if legacy_key in data:
+                        data["capital"] = float(data[legacy_key])
+                        break
+
+            for k, v in default_state.items():
+                if k not in data:
+                    data[k] = v
+
+            # Normalize legacy trades ('pair' -> 'symbol', missing 'tp1'/'risk_amt')
+            for t in data.get("open_trades", []):
+                if "symbol" not in t:
+                    t["symbol"] = t.get("pair", "Unknown")
+                if "tp1" not in t:
+                    entry = float(t.get("entry", 0))
+                    sl = float(t.get("sl", t.get("stop_loss", entry)))
+                    risk_dist = abs(entry - sl)
+                    t["sl"] = sl
+                    t["tp2"] = float(t.get("tp2", t.get("target", entry)))
+                    t["tp1"] = round(entry + risk_dist if t.get("direction") == "BUY" else entry - risk_dist, 5)
+                if "risk_amt" not in t:
+                    t["risk_amt"] = round(data["capital"] * RISK_PER_TRADE_PCT, 2)
+
+            for t in data.get("closed_trades", []):
+                if "symbol" not in t:
+                    t["symbol"] = t.get("pair", "Unknown")
+
+            # Reconcile capital if it got reset to 10000 while closed_trades has historical PnL
+            if data["closed_trades"] and data["capital"] == INITIAL_CAPITAL:
+                total_hist_pnl = sum(float(t.get("pnl", 0.0)) for t in data["closed_trades"])
+                if abs(total_hist_pnl) > 0:
+                    data["capital"] = round(INITIAL_CAPITAL + total_hist_pnl, 2)
+
+            if data.get("daily_sl_date") != today_str:
+                data["daily_sl_date"] = today_str
+                data["daily_sl_count"] = 0
+
+            return data
         except Exception as e:
             print(f"State Load Error: {e}")
     return default_state
@@ -146,7 +183,7 @@ def fetch_candles(symbol, interval="15min", outputsize=60):
         f"&interval={interval}&outputsize={outputsize}&apikey={TWELVE_DATA_API_KEY}"
     )
     try:
-        req = urllib.request.Request(url, headers={"User-Agent": "FinsideForexBot/3.0"})
+        req = urllib.request.Request(url, headers={"User-Agent": "FinsideForexBot/3.1"})
         with urllib.request.urlopen(req, timeout=20) as resp:
             raw = json.loads(resp.read().decode("utf-8"))
         if raw.get("status") != "ok" or "values" not in raw:
@@ -168,7 +205,7 @@ def fetch_candles(symbol, interval="15min", outputsize=60):
 
 
 def get_cached_1h_trend(symbol, state):
-    """Caches 1H EMA Trend for 55 minutes to conserve API credits for 5-min scans."""
+    """Caches 1H EMA Trend for 55 minutes to conserve API credits."""
     now_ts = time.time()
     cache_entry = state.get("htf_cache", {}).get(symbol)
     if cache_entry and (now_ts - cache_entry.get("updated_at", 0)) < 3300:
@@ -339,19 +376,18 @@ def analyze_pair(symbol, candles_15m, htf_trend):
     decimals = 2 if "XAU" in symbol else (3 if "JPY" in symbol else 5)
     entry = round(candles_15m[-1]["close"], decimals)
 
-    # Apply 1.5x ATR with Minimum SL Floor protection
     raw_sl_dist = 1.5 * atr_val
     min_floor = MIN_SL_FLOOR.get(symbol, 0.0)
     sl_dist = round(max(raw_sl_dist, min_floor), decimals)
 
     if signal_dir == "BUY":
         sl = round(entry - sl_dist, decimals)
-        tp1 = round(entry + sl_dist, decimals)         # 1:1 Cost Trail trigger
-        tp2 = round(entry + (1.75 * sl_dist), decimals) # 1:1.75 Target
+        tp1 = round(entry + sl_dist, decimals)
+        tp2 = round(entry + (1.75 * sl_dist), decimals)
     else:
         sl = round(entry + sl_dist, decimals)
-        tp1 = round(entry - sl_dist, decimals)         # 1:1 Cost Trail trigger
-        tp2 = round(entry - (1.75 * sl_dist), decimals) # 1:1.75 Target
+        tp1 = round(entry - sl_dist, decimals)
+        tp2 = round(entry - (1.75 * sl_dist), decimals)
 
     return {
         "symbol": symbol,
@@ -368,13 +404,13 @@ def analyze_pair(symbol, candles_15m, htf_trend):
 
 
 # ==============================================================================
-# VIRTUAL PAPER TRADING ENGINE (WITH WICK-BASED COST TRAIL & SL SHIELD)
+# VIRTUAL PAPER TRADING ENGINE
 # ==============================================================================
 
 def update_open_trades(state, latest_bars):
     remaining_trades = []
     for trade in state["open_trades"]:
-        sym = trade["symbol"]
+        sym = get_trade_symbol(trade)
         if sym not in latest_bars:
             remaining_trades.append(trade)
             continue
@@ -382,26 +418,23 @@ def update_open_trades(state, latest_bars):
         bar = latest_bars[sym]
         c_high = bar["high"]
         c_low = bar["low"]
-        c_close = bar["close"]
 
-        direction = trade["direction"]
-        entry = trade["entry"]
-        tp1 = trade["tp1"]
-        tp2 = trade["tp2"]
-        risk_amt = trade["risk_amt"]
+        direction = trade.get("direction", "BUY")
+        entry = float(trade["entry"])
+        tp1 = float(trade["tp1"])
+        tp2 = float(trade["tp2"])
+        risk_amt = float(trade.get("risk_amt", 100.0))
 
         if direction == "BUY":
-            # 1. Check if candle High reached 1:1 TP1 -> Move SL to Entry (Breakeven)
             if not trade.get("trailed_to_cost") and c_high >= tp1:
                 trade["sl"] = entry
                 trade["trailed_to_cost"] = True
                 send_telegram(
                     f"🛡️ <b>COST TRAIL ACTIVATED: {sym} (BUY)</b>\n"
                     f"• Price reached 1:1 (<code>{tp1}</code>)\n"
-                    f"• Stop-Loss moved to Entry (<code>{entry}</code>) — Zero Risk!"
+                    f"• Stop-Loss moved to Entry (<code>{entry}</code>)"
                 )
 
-            # 2. Check Target 2 Hit
             if c_high >= tp2:
                 pnl = round(risk_amt * 1.75, 2)
                 state["capital"] = round(state["capital"] + pnl, 2)
@@ -421,8 +454,7 @@ def update_open_trades(state, latest_bars):
                 )
                 continue
 
-            # 3. Check Stop-Loss / Breakeven Hit
-            if c_low <= trade["sl"]:
+            if c_low <= float(trade["sl"]):
                 is_be = trade.get("trailed_to_cost", False)
                 pnl = 0.0 if is_be else -risk_amt
                 state["capital"] = round(state["capital"] + pnl, 2)
@@ -447,17 +479,15 @@ def update_open_trades(state, latest_bars):
                 continue
 
         else:  # SELL
-            # 1. Check if candle Low reached 1:1 TP1 -> Move SL to Entry (Breakeven)
             if not trade.get("trailed_to_cost") and c_low <= tp1:
                 trade["sl"] = entry
                 trade["trailed_to_cost"] = True
                 send_telegram(
                     f"🛡️ <b>COST TRAIL ACTIVATED: {sym} (SELL)</b>\n"
                     f"• Price reached 1:1 (<code>{tp1}</code>)\n"
-                    f"• Stop-Loss moved to Entry (<code>{entry}</code>) — Zero Risk!"
+                    f"• Stop-Loss moved to Entry (<code>{entry}</code>)"
                 )
 
-            # 2. Check Target 2 Hit
             if c_low <= tp2:
                 pnl = round(risk_amt * 1.75, 2)
                 state["capital"] = round(state["capital"] + pnl, 2)
@@ -477,8 +507,7 @@ def update_open_trades(state, latest_bars):
                 )
                 continue
 
-            # 3. Check Stop-Loss / Breakeven Hit
-            if c_high >= trade["sl"]:
+            if c_high >= float(trade["sl"]):
                 is_be = trade.get("trailed_to_cost", False)
                 pnl = 0.0 if is_be else -risk_amt
                 state["capital"] = round(state["capital"] + pnl, 2)
@@ -523,14 +552,15 @@ def process_commands(state, market_snapshot=None):
                 "🤖 <b>FINSIDE ZING FOREX & GOLD BOT (PRO SHIELD EDITION)</b>\n\n"
                 "• /market - Live Prices, 1H Trend & ADX Status\n"
                 "• /status - Wallet Balance, Shield & Win Rate\n"
+                "• /virtual - Virtual Account & Active Trades Summary\n"
                 "• /open - Active Paper Trades\n"
-                "• /pnl - Session & Pair-wise Performance\n"
+                "• /pnl - Pair-wise Performance\n"
                 "• /reset - Reset $10,000 Paper Wallet",
                 chat_id
             )
         elif text == "/market":
             if not market_snapshot:
-                send_telegram("⏳ மார்க்கெட் டேட்டா சேகரிக்கப்படுகிறது. அடுத்த 5-நிமிட சுழற்சியில் மீண்டும் முயற்சிக்கவும்.", chat_id)
+                send_telegram("⏳ மார்க்கெட் டேட்டா சேகரிக்கப்படுகிறது. அடுத்த சுழற்சியில் மீண்டும் முயற்சிக்கவும்.", chat_id)
             else:
                 lines = [f"📡 <b>LIVE FOREX & GOLD MARKET PULSE</b>\n<i>Session: {get_session_tag()}</i>\n"]
                 for sym, info in market_snapshot.items():
@@ -542,41 +572,48 @@ def process_commands(state, market_snapshot=None):
                         f"  1H Trend: {trend_icon} | ADX: {info['adx']} ({adx_status})"
                     )
                 send_telegram("\n".join(lines), chat_id)
-        elif text == "/status":
+        elif text in ["/status", "/virtual"]:
             total_closed = len(state["closed_trades"])
-            wins = sum(1 for t in state["closed_trades"] if t["pnl"] > 0)
-            losses = sum(1 for t in state["closed_trades"] if t["pnl"] < 0)
-            be = sum(1 for t in state["closed_trades"] if t["pnl"] == 0)
+            wins = sum(1 for t in state["closed_trades"] if float(t.get("pnl", 0)) > 0)
+            losses = sum(1 for t in state["closed_trades"] if float(t.get("pnl", 0)) < 0)
+            be = sum(1 for t in state["closed_trades"] if float(t.get("pnl", 0)) == 0)
             net_pnl = round(state["capital"] - state["initial_capital"], 2)
             win_rate = round((wins / total_closed * 100), 1) if total_closed > 0 else 0.0
             sl_today = state.get("daily_sl_count", 0)
             shield_status = "🛑 ACTIVE (Paused for Today)" if sl_today >= MAX_DAILY_SL_LIMIT else f"🟢 OK ({sl_today}/{MAX_DAILY_SL_LIMIT} SL Today)"
-            send_telegram(
-                f"📊 <b>FINSIDE FOREX WALLET STATUS</b>\n"
-                f"• Session: {get_session_tag()}\n"
-                f"• Daily Loss Shield: {shield_status}\n"
-                f"• Balance: <b>${state['capital']}</b> (Net: ${net_pnl})\n"
-                f"• Open: {len(state['open_trades'])} | Closed: {total_closed} (✅{wins} ❌{losses} 🛡️{be})\n"
-                f"• Win Rate: <b>{win_rate}%</b>",
-                chat_id
-            )
+            msg_lines = [
+                f"📊 <b>FINSIDE FOREX WALLET STATUS</b>",
+                f"• Session: {get_session_tag()}",
+                f"• Daily Loss Shield: {shield_status}",
+                f"• Balance: <b>${state['capital']}</b> (Net: ${net_pnl})",
+                f"• Open: {len(state['open_trades'])} | Closed: {total_closed} (✅{wins} ❌{losses} 🛡️{be})",
+                f"• Win Rate: <b>{win_rate}%</b>"
+            ]
+            if state["open_trades"]:
+                msg_lines.append("\n📌 <b>OPEN POSITIONS:</b>")
+                for t in state["open_trades"]:
+                    sym = get_trade_symbol(t)
+                    trail = " [🛡️ Trailed]" if t.get("trailed_to_cost") else ""
+                    msg_lines.append(f"• {sym} ({t.get('direction')}) @ <code>{t.get('entry')}</code> | SL: <code>{t.get('sl')}</code> | TP2: <code>{t.get('tp2')}</code>{trail}")
+            send_telegram("\n".join(msg_lines), chat_id)
         elif text == "/open":
             if not state["open_trades"]:
                 send_telegram("📭 தற்போது Open Trades எதுவும் இல்லை.", chat_id)
             else:
                 lines = ["📌 <b>ACTIVE FOREX PAPER TRADES:</b>\n"]
                 for t in state["open_trades"]:
+                    sym = get_trade_symbol(t)
                     trail = " [🛡️ Cost Trailed]" if t.get("trailed_to_cost") else ""
                     lines.append(
-                        f"• <b>{t['symbol']}</b> ({t['direction']}){trail}\n"
-                        f"  Entry: <code>{t['entry']}</code> | SL: <code>{t['sl']}</code> | TP1: <code>{t['tp1']}</code> | TP2: <code>{t['tp2']}</code>"
+                        f"• <b>{sym}</b> ({t.get('direction')}){trail}\n"
+                        f"  Entry: <code>{t.get('entry')}</code> | SL: <code>{t.get('sl')}</code> | TP1: <code>{t.get('tp1')}</code> | TP2: <code>{t.get('tp2')}</code>"
                     )
                 send_telegram("\n".join(lines), chat_id)
         elif text == "/pnl":
             pair_stats = {}
             for t in state["closed_trades"]:
-                p = t.get("symbol", "Unknown")
-                pair_stats[p] = pair_stats.get(p, 0.0) + t["pnl"]
+                p = get_trade_symbol(t)
+                pair_stats[p] = pair_stats.get(p, 0.0) + float(t.get("pnl", 0.0))
             if not pair_stats:
                 send_telegram("📉 இன்னும் Closed Trades எதுவும் பதிவாகவில்லை.", chat_id)
             else:
@@ -619,7 +656,7 @@ def run_once():
         state["shield_notified_date"] = today_str
         send_telegram(
             f"🛡️ <b>DAILY LOSS SHIELD TRIGGERED ({MAX_DAILY_SL_LIMIT} SL Hits Today)</b>\n"
-            f"இன்றைய தினம் {MAX_DAILY_SL_LIMIT} ஸ்டாப்-லாஸ் விழுந்ததால், மூலதனத்தைப் பாதுகாக்க புதிய சிக்னல்கள் நாளை வரை நிறுத்தி வைக்கப்பட்டுள்ளன. (Open trades தொடர்ந்து கண்காணிக்கப்படும்)."
+            f"இன்றைய தினம் {MAX_DAILY_SL_LIMIT} ஸ்டாப்-லாஸ் விழுந்ததால், மூலதனத்தைப் பாதுகாக்க புதிய சிக்னல்கள் நாளை வரை நிறுத்தி வைக்கப்பட்டுள்ளன."
         )
 
     for sym in PAIRS:
@@ -630,7 +667,6 @@ def run_once():
         if not c15 or not htf_trend:
             continue
 
-        # Store latest bar (high/low/close across last 2 bars for accurate 5m SL/TP/Trail checks)
         latest_bars[sym] = {
             "high": max(c15[-1]["high"], c15[-2]["high"]),
             "low": min(c15[-1]["low"], c15[-2]["low"]),
@@ -645,10 +681,9 @@ def run_once():
             "adx": adx_val
         }
 
-        # Skip new entries if daily loss shield is active, pair already open, or outside allowed session
         if shield_triggered:
             continue
-        if any(t["symbol"] == sym for t in state["open_trades"]):
+        if any(get_trade_symbol(t) == sym for t in state["open_trades"]):
             continue
         if not is_pair_allowed_in_current_session(sym):
             continue
