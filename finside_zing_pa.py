@@ -229,8 +229,9 @@ def get_candles(smart_api, exchange, token, interval="TEN_MINUTE", days=5):
                 df[col] = df[col].astype(float)
             return df
         err_msg = str(res)
-        if "Invalid Token" in err_msg or "AG8001" in err_msg or "AB1010" in err_msg or not res.get("status"):
+        if "Invalid Token" in err_msg or "AG8001" in err_msg or "AB1010" in err_msg:
             raise RuntimeError(f"Candle API Failure ({token}): {err_msg}")
+        print(f"Candle Rate-Limit/Warning ({token}): {err_msg}")
     except RuntimeError:
         raise
     except Exception as e:
@@ -594,9 +595,13 @@ def handle_broker_call(smart_api, raw_text, state):
             send_telegram(f"⚠️ <b>{parsed['broker']} Option Contract Not Found:</b> {idx_code} {int(parsed['strike'])} {parsed['opt_type']}")
             return
 
-        ltp = get_ltp(smart_api, "NFO", opt_symbol, opt_token)
+        try:
+            ltp = get_ltp(smart_api, "NFO", opt_symbol, opt_token)
+        except Exception as e:
+            send_telegram(f"⚠️ <b>{parsed['broker']} LTP API Error:</b> <code>{opt_symbol}</code> — {e}")
+            return
         if not ltp:
-            send_telegram(f"⚠️ <b>{parsed['broker']} LTP Fetch Failed:</b> <code>{opt_symbol}</code> (API delay — retry once)")
+            send_telegram(f"⚠️ <b>{parsed['broker']} LTP Fetch Failed:</b> <code>{opt_symbol}</code> (No LTP returned)")
             return
 
         if not (parsed["sl"] < ltp < parsed["target"]):
@@ -654,9 +659,13 @@ def handle_broker_call(smart_api, raw_text, state):
         return
 
     time.sleep(0.3)
-    ltp = get_ltp(smart_api, "NSE", eq_symbol, eq_token)
+    try:
+        ltp = get_ltp(smart_api, "NSE", eq_symbol, eq_token)
+    except Exception as e:
+        send_telegram(f"⚠️ <b>{parsed['broker']} LTP API Error:</b> <code>{eq_symbol}</code> — {e}")
+        return
     if not ltp:
-        send_telegram(f"⚠️ <b>{parsed['broker']} LTP Fetch Failed:</b> <code>{eq_symbol}</code> (API delay — retry once)")
+        send_telegram(f"⚠️ <b>{parsed['broker']} LTP Fetch Failed:</b> <code>{eq_symbol}</code> (No LTP returned)")
         return
 
     if not (parsed["sl"] < ltp < parsed["target"]):
