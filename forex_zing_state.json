@@ -1,7 +1,7 @@
 {
   "balance": 11396.49,
   "paused": false,
-  "last_update_id": 604215582,
+  "last_update_id": 604215586,
   "open_trades": [
     {
       "pair": "XAU/USD",
@@ -16,7 +16,11 @@
       "exit": 0.0,
       "pnl": 0.0,
       "reason": "",
-      "closed_time": ""
+      "closed_time": "",
+      "symbol": "XAU/USD",
+      "tp2": 3808.19,
+      "tp1": 3771.02,
+      "risk_amt": 113.96
     }
   ],
   "closed_trades": [
@@ -33,7 +37,8 @@
       "exit": 1.09627,
       "pnl": -100.0,
       "reason": "Stop-Loss Hit",
-      "closed_time": "2026-11-25 05:31 IST"
+      "closed_time": "2026-11-25 05:31 IST",
+      "symbol": "EUR/USD"
     },
     {
       "pair": "XAU/USD",
@@ -48,7 +53,8 @@
       "exit": 3519.2,
       "pnl": 165.09,
       "reason": "Target Hit \ud83c\udfaf",
-      "closed_time": "2026-11-25 11:35 IST"
+      "closed_time": "2026-11-25 11:35 IST",
+      "symbol": "XAU/USD"
     },
     {
       "pair": "USD/JPY",
@@ -63,7 +69,8 @@
       "exit": 159.305,
       "pnl": -100.65,
       "reason": "Stop-Loss Hit",
-      "closed_time": "2026-11-25 13:51 IST"
+      "closed_time": "2026-11-25 13:51 IST",
+      "symbol": "USD/JPY"
     },
     {
       "pair": "EUR/USD",
@@ -78,7 +85,8 @@
       "exit": 1.09666,
       "pnl": -99.64,
       "reason": "Stop-Loss Hit",
-      "closed_time": "2026-11-27 05:40 IST"
+      "closed_time": "2026-11-27 05:40 IST",
+      "symbol": "EUR/USD"
     },
     {
       "pair": "XAU/USD",
@@ -93,7 +101,8 @@
       "exit": 3569.51,
       "pnl": -99.66,
       "reason": "Stop-Loss Hit",
-      "closed_time": "2026-11-27 05:45 IST"
+      "closed_time": "2026-11-27 05:45 IST",
+      "symbol": "XAU/USD"
     },
     {
       "pair": "XAU/USD",
@@ -108,7 +117,8 @@
       "exit": 3584.84,
       "pnl": 162.69,
       "reason": "Target Hit \ud83c\udfaf",
-      "closed_time": "2026-11-27 07:30 IST"
+      "closed_time": "2026-11-27 07:30 IST",
+      "symbol": "XAU/USD"
     },
     {
       "pair": "EUR/USD",
@@ -123,7 +133,8 @@
       "exit": 1.09696,
       "pnl": -98.65,
       "reason": "Stop-Loss Hit",
-      "closed_time": "2026-11-27 07:31 IST"
+      "closed_time": "2026-11-27 07:31 IST",
+      "symbol": "EUR/USD"
     },
     {
       "pair": "GBP/USD",
@@ -138,7 +149,8 @@
       "exit": 1.31155,
       "pnl": -99.64,
       "reason": "Stop-Loss Hit",
-      "closed_time": "2026-11-27 07:36 IST"
+      "closed_time": "2026-11-27 07:36 IST",
+      "symbol": "GBP/USD"
     },
     {
       "pair": "EUR/USD",
@@ -153,7 +165,8 @@
       "exit": 1.097,
       "pnl": -97.3,
       "reason": "Stop-Loss Hit",
-      "closed_time": "2026-11-27 13:45 IST"
+      "closed_time": "2026-11-27 13:45 IST",
+      "symbol": "EUR/USD"
     },
     {
       "pair": "EUR/USD",
@@ -168,7 +181,8 @@
       "exit": 1.09524,
       "pnl": 160.92,
       "reason": "Target Hit \ud83c\udfaf",
-      "closed_time": "2026-11-28 05:31 IST"
+      "closed_time": "2026-11-28 05:31 IST",
+      "symbol": "EUR/USD"
     },
     {
       "pair": "GBP/USD",
@@ -183,7 +197,8 @@
       "exit": 1.31105,
       "pnl": -97.3,
       "reason": "Stop-Loss Hit",
-      "closed_time": "2026-11-28 05:31 IST"
+      "closed_time": "2026-11-28 05:31 IST",
+      "symbol": "GBP/USD"
     },
     {
       "pair": "USD/JPY",
@@ -198,7 +213,8 @@
       "exit": 159.378,
       "pnl": 165.5,
       "reason": "Target Hit \ud83c\udfaf",
-      "closed_time": "2026-11-28 05:31 IST"
+      "closed_time": "2026-11-28 05:31 IST",
+      "symbol": "USD/JPY"
     },
     {
       "pair": "XAU/USD",
@@ -213,7 +229,8 @@
       "exit": 3655.13,
       "pnl": 162.42,
       "reason": "Target Hit \ud83c\udfaf",
-      "closed_time": "2026-11-30 05:31 IST"
+      "closed_time": "2026-11-30 05:31 IST",
+      "symbol": "XAU/USD"
     },
     {
       "pair": "GBP/USD",
@@ -228,7 +245,8 @@
       "exit": 1.30924,
       "pnl": 166.55,
       "reason": "Target Hit \ud83c\udfaf",
-      "closed_time": "2026-11-30 05:36 IST"
+      "closed_time": "2026-11-30 05:36 IST",
+      "symbol": "GBP/USD"
     },
     {
       "pair": "USD/JPY",
@@ -243,7 +261,8 @@
       "exit": 159.496,
       "pnl": -98.61,
       "reason": "Stop-Loss Hit",
-      "closed_time": "2026-11-30 06:36 IST"
+      "closed_time": "2026-11-30 06:36 IST",
+      "symbol": "USD/JPY"
     },
     {
       "pair": "USD/JPY",
@@ -258,7 +277,8 @@
       "exit": 159.612,
       "pnl": -100.92,
       "reason": "Stop-Loss Hit",
-      "closed_time": "2026-11-30 11:51 IST"
+      "closed_time": "2026-11-30 11:51 IST",
+      "symbol": "USD/JPY"
     },
     {
       "pair": "XAU/USD",
@@ -273,7 +293,8 @@
       "exit": 3627.39,
       "pnl": 168.16,
       "reason": "Target Hit \ud83c\udfaf",
-      "closed_time": "2026-12-01 05:31 IST"
+      "closed_time": "2026-12-01 05:31 IST",
+      "symbol": "XAU/USD"
     },
     {
       "pair": "EUR/USD",
@@ -288,7 +309,8 @@
       "exit": 1.09048,
       "pnl": 164.54,
       "reason": "Target Hit \ud83c\udfaf",
-      "closed_time": "2026-12-01 05:31 IST"
+      "closed_time": "2026-12-01 05:31 IST",
+      "symbol": "EUR/USD"
     },
     {
       "pair": "USD/JPY",
@@ -303,7 +325,8 @@
       "exit": 159.717,
       "pnl": 172.6,
       "reason": "Target Hit \ud83c\udfaf",
-      "closed_time": "2026-12-01 08:36 IST"
+      "closed_time": "2026-12-01 08:36 IST",
+      "symbol": "USD/JPY"
     },
     {
       "pair": "XAU/USD",
@@ -318,7 +341,8 @@
       "exit": 3612.13,
       "pnl": -104.91,
       "reason": "Stop-Loss Hit",
-      "closed_time": "2026-12-02 05:30 IST"
+      "closed_time": "2026-12-02 05:30 IST",
+      "symbol": "XAU/USD"
     },
     {
       "pair": "GBP/USD",
@@ -333,7 +357,8 @@
       "exit": 1.302,
       "pnl": -103.91,
       "reason": "Stop-Loss Hit",
-      "closed_time": "2026-12-02 10:06 IST"
+      "closed_time": "2026-12-02 10:06 IST",
+      "symbol": "GBP/USD"
     },
     {
       "pair": "USD/JPY",
@@ -348,7 +373,8 @@
       "exit": 160.752,
       "pnl": -102.87,
       "reason": "Stop-Loss Hit",
-      "closed_time": "2026-12-03 05:31 IST"
+      "closed_time": "2026-12-03 05:31 IST",
+      "symbol": "USD/JPY"
     },
     {
       "pair": "EUR/USD",
@@ -363,7 +389,8 @@
       "exit": 1.08308,
       "pnl": 170.48,
       "reason": "Target Hit \ud83c\udfaf",
-      "closed_time": "2026-12-03 06:40 IST"
+      "closed_time": "2026-12-03 06:40 IST",
+      "symbol": "EUR/USD"
     },
     {
       "pair": "GBP/USD",
@@ -378,7 +405,8 @@
       "exit": 1.30031,
       "pnl": 169.74,
       "reason": "Target Hit \ud83c\udfaf",
-      "closed_time": "2026-12-03 06:41 IST"
+      "closed_time": "2026-12-03 06:41 IST",
+      "symbol": "GBP/USD"
     },
     {
       "pair": "XAU/USD",
@@ -393,7 +421,8 @@
       "exit": 3653.66,
       "pnl": -105.19,
       "reason": "Stop-Loss Hit",
-      "closed_time": "2026-12-03 10:40 IST"
+      "closed_time": "2026-12-03 10:40 IST",
+      "symbol": "XAU/USD"
     },
     {
       "pair": "XAU/USD",
@@ -408,7 +437,8 @@
       "exit": 3688.14,
       "pnl": 173.68,
       "reason": "Target Hit \ud83c\udfaf",
-      "closed_time": "2026-12-04 05:30 IST"
+      "closed_time": "2026-12-04 05:30 IST",
+      "symbol": "XAU/USD"
     },
     {
       "pair": "USD/JPY",
@@ -423,7 +453,8 @@
       "exit": 161.058,
       "pnl": 176.33,
       "reason": "Target Hit \ud83c\udfaf",
-      "closed_time": "2026-12-04 07:26 IST"
+      "closed_time": "2026-12-04 07:26 IST",
+      "symbol": "USD/JPY"
     },
     {
       "pair": "USD/JPY",
@@ -438,7 +469,8 @@
       "exit": 160.938,
       "pnl": -107.69,
       "reason": "Stop-Loss Hit",
-      "closed_time": "2026-12-04 13:31 IST"
+      "closed_time": "2026-12-04 13:31 IST",
+      "symbol": "USD/JPY"
     },
     {
       "pair": "XAU/USD",
@@ -453,7 +485,8 @@
       "exit": 3791.08,
       "pnl": 175.6,
       "reason": "Target Hit \ud83c\udfaf",
-      "closed_time": "2026-12-07 05:30 IST"
+      "closed_time": "2026-12-07 05:30 IST",
+      "symbol": "XAU/USD"
     },
     {
       "pair": "EUR/USD",
@@ -468,7 +501,8 @@
       "exit": 1.08255,
       "pnl": -106.62,
       "reason": "Stop-Loss Hit",
-      "closed_time": "2026-12-07 05:31 IST"
+      "closed_time": "2026-12-07 05:31 IST",
+      "symbol": "EUR/USD"
     },
     {
       "pair": "GBP/USD",
@@ -483,7 +517,8 @@
       "exit": 1.29862,
       "pnl": -106.62,
       "reason": "Stop-Loss Hit",
-      "closed_time": "2026-12-07 05:31 IST"
+      "closed_time": "2026-12-07 05:31 IST",
+      "symbol": "GBP/USD"
     },
     {
       "pair": "USD/JPY",
@@ -498,7 +533,8 @@
       "exit": 160.743,
       "pnl": -106.62,
       "reason": "Stop-Loss Hit",
-      "closed_time": "2026-12-07 05:31 IST"
+      "closed_time": "2026-12-07 05:31 IST",
+      "symbol": "USD/JPY"
     },
     {
       "pair": "EUR/USD",
@@ -513,7 +549,8 @@
       "exit": 1.08205,
       "pnl": -105.17,
       "reason": "Stop-Loss Hit",
-      "closed_time": "2026-12-07 07:10 IST"
+      "closed_time": "2026-12-07 07:10 IST",
+      "symbol": "EUR/USD"
     },
     {
       "pair": "EUR/USD",
@@ -528,7 +565,8 @@
       "exit": 1.08292,
       "pnl": -104.12,
       "reason": "Stop-Loss Hit",
-      "closed_time": "2026-12-07 11:55 IST"
+      "closed_time": "2026-12-07 11:55 IST",
+      "symbol": "EUR/USD"
     },
     {
       "pair": "GBP/USD",
@@ -543,7 +581,8 @@
       "exit": 1.29896,
       "pnl": -105.17,
       "reason": "Stop-Loss Hit",
-      "closed_time": "2026-12-07 11:56 IST"
+      "closed_time": "2026-12-07 11:56 IST",
+      "symbol": "GBP/USD"
     },
     {
       "pair": "USD/JPY",
@@ -558,7 +597,8 @@
       "exit": 160.615,
       "pnl": 171.31,
       "reason": "Target Hit \ud83c\udfaf",
-      "closed_time": "2026-12-08 05:31 IST"
+      "closed_time": "2026-12-08 05:31 IST",
+      "symbol": "USD/JPY"
     },
     {
       "pair": "USD/JPY",
@@ -573,7 +613,8 @@
       "exit": 160.285,
       "pnl": -103.74,
       "reason": "Stop-Loss Hit",
-      "closed_time": "2026-12-08 06:11 IST"
+      "closed_time": "2026-12-08 06:11 IST",
+      "symbol": "USD/JPY"
     },
     {
       "pair": "GBP/USD",
@@ -588,7 +629,8 @@
       "exit": 1.29951,
       "pnl": -103.74,
       "reason": "Stop-Loss Hit",
-      "closed_time": "2026-12-08 06:16 IST"
+      "closed_time": "2026-12-08 06:16 IST",
+      "symbol": "GBP/USD"
     },
     {
       "pair": "EUR/USD",
@@ -603,7 +645,8 @@
       "exit": 1.08674,
       "pnl": -103.74,
       "reason": "Stop-Loss Hit",
-      "closed_time": "2026-12-08 07:35 IST"
+      "closed_time": "2026-12-08 07:35 IST",
+      "symbol": "EUR/USD"
     },
     {
       "pair": "GBP/USD",
@@ -618,7 +661,8 @@
       "exit": 1.29841,
       "pnl": 171.33,
       "reason": "Target Hit \ud83c\udfaf",
-      "closed_time": "2026-12-08 10:16 IST"
+      "closed_time": "2026-12-08 10:16 IST",
+      "symbol": "GBP/USD"
     },
     {
       "pair": "EUR/USD",
@@ -633,7 +677,8 @@
       "exit": 1.08661,
       "pnl": -102.34,
       "reason": "Stop-Loss Hit",
-      "closed_time": "2026-12-08 13:20 IST"
+      "closed_time": "2026-12-08 13:20 IST",
+      "symbol": "EUR/USD"
     },
     {
       "pair": "GBP/USD",
@@ -648,7 +693,8 @@
       "exit": 1.30091,
       "pnl": 171.58,
       "reason": "Target Hit \ud83c\udfaf",
-      "closed_time": "2026-12-09 05:31 IST"
+      "closed_time": "2026-12-09 05:31 IST",
+      "symbol": "GBP/USD"
     },
     {
       "pair": "XAU/USD",
@@ -663,7 +709,8 @@
       "exit": 3749.24,
       "pnl": 167.67,
       "reason": "Target Hit \ud83c\udfaf",
-      "closed_time": "2026-12-09 06:40 IST"
+      "closed_time": "2026-12-09 06:40 IST",
+      "symbol": "XAU/USD"
     },
     {
       "pair": "EUR/USD",
@@ -678,7 +725,8 @@
       "exit": 1.08622,
       "pnl": -104.71,
       "reason": "Stop-Loss Hit",
-      "closed_time": "2026-12-09 09:20 IST"
+      "closed_time": "2026-12-09 09:20 IST",
+      "symbol": "EUR/USD"
     },
     {
       "pair": "XAU/USD",
@@ -693,7 +741,8 @@
       "exit": 3752.94,
       "pnl": -104.74,
       "reason": "Stop-Loss Hit",
-      "closed_time": "2026-12-09 12:10 IST"
+      "closed_time": "2026-12-09 12:10 IST",
+      "symbol": "XAU/USD"
     },
     {
       "pair": "EUR/USD",
@@ -708,7 +757,8 @@
       "exit": 1.08541,
       "pnl": 172.78,
       "reason": "Target Hit \ud83c\udfaf",
-      "closed_time": "2026-12-09 12:25 IST"
+      "closed_time": "2026-12-09 12:25 IST",
+      "symbol": "EUR/USD"
     },
     {
       "pair": "XAU/USD",
@@ -723,7 +773,8 @@
       "exit": 3786.36,
       "pnl": 173.91,
       "reason": "Target Hit \ud83c\udfaf",
-      "closed_time": "2026-12-10 05:30 IST"
+      "closed_time": "2026-12-10 05:30 IST",
+      "symbol": "XAU/USD"
     },
     {
       "pair": "GBP/USD",
@@ -738,7 +789,8 @@
       "exit": 1.30409,
       "pnl": 173.91,
       "reason": "Target Hit \ud83c\udfaf",
-      "closed_time": "2026-12-10 05:31 IST"
+      "closed_time": "2026-12-10 05:31 IST",
+      "symbol": "GBP/USD"
     },
     {
       "pair": "XAU/USD",
@@ -753,7 +805,8 @@
       "exit": 3761.87,
       "pnl": 179.77,
       "reason": "Target Hit \ud83c\udfaf",
-      "closed_time": "2026-12-10 07:20 IST"
+      "closed_time": "2026-12-10 07:20 IST",
+      "symbol": "XAU/USD"
     },
     {
       "pair": "GBP/USD",
@@ -768,7 +821,8 @@
       "exit": 1.30244,
       "pnl": 179.71,
       "reason": "Target Hit \ud83c\udfaf",
-      "closed_time": "2026-12-10 13:41 IST"
+      "closed_time": "2026-12-10 13:41 IST",
+      "symbol": "GBP/USD"
     },
     {
       "pair": "GBP/USD",
@@ -783,7 +837,8 @@
       "exit": 1.30318,
       "pnl": -111.42,
       "reason": "Stop-Loss Hit",
-      "closed_time": "2026-12-10 16:31 IST"
+      "closed_time": "2026-12-10 16:31 IST",
+      "symbol": "GBP/USD"
     },
     {
       "pair": "GBP/USD",
@@ -798,7 +853,8 @@
       "exit": 1.30102,
       "pnl": 183.84,
       "reason": "Target Hit \ud83c\udfaf",
-      "closed_time": "2026-12-10 19:06 IST"
+      "closed_time": "2026-12-10 19:06 IST",
+      "symbol": "GBP/USD"
     },
     {
       "pair": "USD/JPY",
@@ -813,7 +869,8 @@
       "exit": 161.282,
       "pnl": 182.07,
       "reason": "Target Hit \ud83c\udfaf",
-      "closed_time": "2026-12-10 19:31 IST"
+      "closed_time": "2026-12-10 19:31 IST",
+      "symbol": "USD/JPY"
     }
   ],
   "last_prices": {
@@ -821,5 +878,12 @@
     "EUR/USD": 1.08288,
     "GBP/USD": 1.29849,
     "USD/JPY": 161.34869
-  }
+  },
+  "capital": 11396.49,
+  "initial_capital": 10000.0,
+  "last_signal_candle": {},
+  "htf_cache": {},
+  "daily_sl_date": "2026-12-10",
+  "daily_sl_count": 0,
+  "shield_notified_date": ""
 }
