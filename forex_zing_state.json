@@ -1,39 +1,8 @@
 {
-  "balance": 10434.7,
+  "balance": 10782.52,
   "paused": false,
   "last_update_id": 604215582,
-  "open_trades": [
-    {
-      "pair": "XAU/USD",
-      "side": "BUY",
-      "strategy": "1H Trend + 15M EMA Cross",
-      "session": "Asian / Sydney Session",
-      "entry": 3768.74,
-      "sl": 3758.17,
-      "target": 3786.36,
-      "units": 9.87,
-      "time": "2026-12-09 13:20 IST",
-      "exit": 0.0,
-      "pnl": 0.0,
-      "reason": "",
-      "closed_time": ""
-    },
-    {
-      "pair": "GBP/USD",
-      "side": "BUY",
-      "strategy": "1H Trend + 15M EMA Cross",
-      "session": "Asian / Sydney Session",
-      "entry": 1.30279,
-      "sl": 1.30201,
-      "target": 1.30409,
-      "units": 133778.21,
-      "time": "2026-12-09 13:21 IST",
-      "exit": 0.0,
-      "pnl": 0.0,
-      "reason": "",
-      "closed_time": ""
-    }
-  ],
+  "open_trades": [],
   "closed_trades": [
     {
       "pair": "EUR/USD",
@@ -724,12 +693,42 @@
       "pnl": 172.78,
       "reason": "Target Hit \ud83c\udfaf",
       "closed_time": "2026-12-09 12:25 IST"
+    },
+    {
+      "pair": "XAU/USD",
+      "side": "BUY",
+      "strategy": "1H Trend + 15M EMA Cross",
+      "session": "Asian / Sydney Session",
+      "entry": 3768.74,
+      "sl": 3758.17,
+      "target": 3786.36,
+      "units": 9.87,
+      "time": "2026-12-09 13:20 IST",
+      "exit": 3786.36,
+      "pnl": 173.91,
+      "reason": "Target Hit \ud83c\udfaf",
+      "closed_time": "2026-12-10 05:30 IST"
+    },
+    {
+      "pair": "GBP/USD",
+      "side": "BUY",
+      "strategy": "1H Trend + 15M EMA Cross",
+      "session": "Asian / Sydney Session",
+      "entry": 1.30279,
+      "sl": 1.30201,
+      "target": 1.30409,
+      "units": 133778.21,
+      "time": "2026-12-09 13:21 IST",
+      "exit": 1.30409,
+      "pnl": 173.91,
+      "reason": "Target Hit \ud83c\udfaf",
+      "closed_time": "2026-12-10 05:31 IST"
     }
   ],
   "last_prices": {
-    "XAU/USD": 3759.99428,
-    "EUR/USD": 1.08615,
-    "GBP/USD": 1.30262,
-    "USD/JPY": 161.14305
+    "XAU/USD": 3824.85657,
+    "EUR/USD": 1.08908,
+    "GBP/USD": 1.30501,
+    "USD/JPY": 161.0914
   }
 }
