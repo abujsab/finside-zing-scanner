@@ -31,7 +31,7 @@ WATCHLIST = [
 FNO_START_CAPITAL = 100000.0
 EQUITY_START_CAPITAL = 100000.0
 EQUITY_RISK_PER_TRADE = 1500.0
-FNO_MAX_SL_RUPEES = 900.0        # v3.2: ~30 pts BN / ~14 pts NIFTY breathing room
+FNO_MAX_SL_RUPEES = 900.0        # ~30 pts BN / ~14 pts NIFTY breathing room
 MAX_DAILY_FNO_SL = 2
 MAX_DAILY_EQUITY_SL = 3
 ZING_COOLDOWN_MINS = 10
@@ -138,7 +138,21 @@ def load_scrip_master():
         print("Scrip Master Load Error:", e)
         return None
 
-def find_option_contract(opt_prefix, strike, opt_type):
+def parse_expiry_hint(exp_hint):
+    if not exp_hint:
+        return None
+    clean = re.sub(r"(\d+)(st|nd|rd|th)", r"\1", exp_hint.strip(), flags=re.IGNORECASE)
+    for fmt in ("%d %b %Y", "%d %B %Y", "%d%b%Y", "%d %b", "%d %B"):
+        try:
+            dt = datetime.strptime(clean, fmt)
+            if dt.year == 1900:
+                dt = dt.replace(year=get_ist_now().year)
+            return dt.replace(hour=0, minute=0, second=0, microsecond=0)
+        except ValueError:
+            continue
+    return None
+
+def find_option_contract(opt_prefix, strike, opt_type, expiry_hint=None):
     df = load_scrip_master()
     if df is None:
         return None, None
@@ -157,6 +171,14 @@ def find_option_contract(opt_prefix, strike, opt_type):
     sub = sub[sub["exp_dt"] >= today_dt].sort_values("exp_dt")
     if sub.empty:
         return None, None
+
+    target_dt = parse_expiry_hint(expiry_hint)
+    if target_dt is not None:
+        exact = sub[sub["exp_dt"] == target_dt]
+        if not exact.empty:
+            row = exact.iloc[0]
+            return row["symbol"], str(row["token"])
+
     row = sub.iloc[0]
     return row["symbol"], str(row["token"])
 
@@ -221,27 +243,23 @@ def add_indicators(df):
     df['ema_9'] = df['close'].ewm(span=9, adjust=False).mean()
     df['ema_21'] = df['close'].ewm(span=21, adjust=False).mean()
 
-    # RSI (14)
     delta = df['close'].diff()
     gain = delta.clip(lower=0).ewm(alpha=1/14, adjust=False).mean()
     loss = (-delta.clip(upper=0)).ewm(alpha=1/14, adjust=False).mean()
     rs = gain / loss.replace(0, np.nan)
     df['rsi'] = (100 - (100 / (1 + rs))).fillna(50)
 
-    # Bollinger Bands (20, 2)
     sma20 = df['close'].rolling(20).mean()
     std20 = df['close'].rolling(20).std()
     df['bb_upper'] = sma20 + (2 * std20)
     df['bb_lower'] = sma20 - (2 * std20)
 
-    # True Range & ATR (14)
     hl = df['high'] - df['low']
     hc = (df['high'] - df['close'].shift()).abs()
     lc = (df['low'] - df['close'].shift()).abs()
     tr = pd.concat([hl, hc, lc], axis=1).max(axis=1)
     df['atr14'] = tr.ewm(alpha=1/14, adjust=False).mean()
 
-    # ADX (14)
     up_move = df['high'].diff()
     down_move = -df['low'].diff()
     plus_dm = np.where((up_move > down_move) & (up_move > 0), up_move, 0.0)
@@ -252,7 +270,6 @@ def add_indicators(df):
     dx = (100 * (plus_di - minus_di).abs() / (plus_di + minus_di).replace(0, np.nan)).fillna(0)
     df['adx'] = dx.ewm(alpha=1/14, adjust=False).mean().fillna(0)
 
-    # Supertrend (10, 3)
     hl2 = (df['high'] + df['low']) / 2
     atr10 = tr.ewm(alpha=1/10, adjust=False).mean()
     upperband = (hl2 + (3 * atr10)).copy()
@@ -286,7 +303,6 @@ def get_15m_trend(smart_api, exchange, token):
 # ================= 5. ZING v3.2 STRATEGY ENGINE =================
 def evaluate_zing_signals(smart_api, item, state):
     now_ist = get_ist_now()
-    # Entry Window: 9:30 AM to 3:00 PM
     if now_ist.hour < 9 or (now_ist.hour == 9 and now_ist.minute < 30) or now_ist.hour >= 15:
         return
 
@@ -443,13 +459,16 @@ def parse_broker_message(raw_text):
     is_alice = ("Trading Idea" in text) or ("Strike Price Name" in text)
     broker_name = "Alice Blue" if is_alice else "Angel One"
 
-    # Handle Alice Blue SELL Call explicitly
     if re.search(r"\bSELL\b", text, re.IGNORECASE) and not re.search(r"\bBUY\b", text, re.IGNORECASE):
         return {"status": "SELL_IGNORED", "broker": broker_name}
 
     # Pattern A: Alice Blue Option Format (e.g. Strike Price Name - NIFTY 25900CE 15th Dec Expiry)
     if is_alice:
-        opt_alice = re.search(r"Strike Price Name\s*[-:]\s*(NIFTY|BANKNIFTY|FINNIFTY)\s*(\d+)\s*(CE|PE)", text, re.IGNORECASE)
+        opt_alice = re.search(
+            r"Strike Price Name\s*[-:]\s*(NIFTY|BANKNIFTY|FINNIFTY)\s*(\d+)\s*(CE|PE)(?:\s+(\d+(?:st|nd|rd|th)?\s+[A-Za-z]+(?:\s+\d{4})?))?",
+            text,
+            re.IGNORECASE
+        )
         ent_m = re.search(r"Entry\s*[-:]\s*₹?\s*([\d.]+)", text, re.IGNORECASE)
         tgt_m = re.search(r"Target\s*[-:]\s*₹?\s*([\d.]+)", text, re.IGNORECASE)
         sl_m = re.search(r"\bSL\s*[-:]\s*₹?\s*([\d.]+)", text, re.IGNORECASE)
@@ -462,6 +481,7 @@ def parse_broker_message(raw_text):
                 "index": opt_alice.group(1).upper(),
                 "strike": float(opt_alice.group(2)),
                 "opt_type": opt_alice.group(3).upper(),
+                "expiry_hint": opt_alice.group(4),
                 "entry": float(ent_m.group(1)),
                 "target": float(tgt_m.group(1)),
                 "sl": float(sl_m.group(1))
@@ -486,8 +506,12 @@ def parse_broker_message(raw_text):
     if not re.search(r"\bBUY\b", text, re.IGNORECASE):
         return {"status": "NO_BUY"}
 
-    # Pattern C: Angel One Option Format
-    opt_m = re.search(r"Buy:\s*(NIFTY|BANKNIFTY|FINNIFTY)\s*\(\d+\s+[A-Za-z]+\s+\d+\s+(CE|PE)\s+([\d.]+)\)", text, re.IGNORECASE)
+    # Pattern C: Angel One Option Format (e.g. Buy: NIFTY (15 Dec 2026 PE 25700.00) ...)
+    opt_m = re.search(
+        r"Buy:\s*(NIFTY|BANKNIFTY|FINNIFTY)\s*\((\d+\s+[A-Za-z]+\s+\d+)\s+(CE|PE)\s+([\d.]+)\)",
+        text,
+        re.IGNORECASE
+    )
     rec_m = re.search(r"Recommended Price:\s*₹?\s*([\d.]+)(?:\s*-\s*₹?\s*([\d.]+))?", text, re.IGNORECASE)
     sl_m = re.search(r"Stop Loss:\s*₹?\s*([\d.]+)", text, re.IGNORECASE)
     tgt_m = re.search(r"Target Price:\s*₹?\s*([\d.]+)", text, re.IGNORECASE)
@@ -499,8 +523,9 @@ def parse_broker_message(raw_text):
             "broker": "Angel One",
             "is_option": True,
             "index": opt_m.group(1).upper(),
-            "opt_type": opt_m.group(2).upper(),
-            "strike": float(opt_m.group(3)),
+            "expiry_hint": opt_m.group(2),
+            "opt_type": opt_m.group(3).upper(),
+            "strike": float(opt_m.group(4)),
             "entry": entry_val,
             "sl": float(sl_m.group(1)),
             "target": float(tgt_m.group(1))
@@ -559,16 +584,23 @@ def handle_broker_call(smart_api, raw_text, state):
             send_telegram(f"⏳ <b>{parsed['broker']} Call Skipped:</b> {idx_name} already has an OPEN trade.")
             return
 
-        opt_symbol, opt_token = find_option_contract(idx_code, parsed["strike"], parsed["opt_type"])
+        opt_symbol, opt_token = find_option_contract(
+            idx_code,
+            parsed["strike"],
+            parsed["opt_type"],
+            expiry_hint=parsed.get("expiry_hint")
+        )
         if not opt_symbol:
             send_telegram(f"⚠️ <b>{parsed['broker']} Option Contract Not Found:</b> {idx_code} {int(parsed['strike'])} {parsed['opt_type']}")
             return
 
         ltp = get_ltp(smart_api, "NFO", opt_symbol, opt_token)
         if not ltp:
+            send_telegram(f"⚠️ <b>{parsed['broker']} LTP Fetch Failed:</b> <code>{opt_symbol}</code> (API delay — retry once)")
             return
+
         if not (parsed["sl"] < ltp < parsed["target"]):
-            send_telegram(f"🚫 <b>{parsed['broker']} F&O Skipped:</b> Live price ₹{ltp} outside SL ₹{parsed['sl']} – Target ₹{parsed['target']}.")
+            send_telegram(f"🚫 <b>{parsed['broker']} F&O Skipped:</b> <code>{opt_symbol}</code> live ₹{ltp} outside SL ₹{parsed['sl']} – Target ₹{parsed['target']}.")
             return
 
         max_sl_pts = FNO_MAX_SL_RUPEES / lot_size
@@ -624,10 +656,11 @@ def handle_broker_call(smart_api, raw_text, state):
     time.sleep(0.3)
     ltp = get_ltp(smart_api, "NSE", eq_symbol, eq_token)
     if not ltp:
+        send_telegram(f"⚠️ <b>{parsed['broker']} LTP Fetch Failed:</b> <code>{eq_symbol}</code> (API delay — retry once)")
         return
 
     if not (parsed["sl"] < ltp < parsed["target"]):
-        send_telegram(f"🚫 <b>{parsed['broker']} Equity Skipped:</b> Live price ₹{ltp} outside SL ₹{parsed['sl']} – Target ₹{parsed['target']}.")
+        send_telegram(f"🚫 <b>{parsed['broker']} Equity Skipped:</b> <code>{eq_symbol}</code> live ₹{ltp} outside SL ₹{parsed['sl']} – Target ₹{parsed['target']}.")
         return
 
     risk_per_share = max(ltp - parsed["sl"], 1.0)
@@ -676,7 +709,6 @@ def monitor_open_positions(smart_api, state):
         lot = t["lot_size"]
         pct_gain = ((ltp - entry) / entry) * 100.0
 
-        # v3.2 Improved Trailing Ladder (+8% Cost -> +12% locks +6% -> +16% locks +12%)
         if pct_gain >= 16.0 and t["trail_stage"] < 3:
             t["trail_stage"] = 3
             t["sl"] = round(entry * 1.12, 1)
@@ -1008,7 +1040,6 @@ def run_bot():
         print("Weekend - Market Closed.")
         return
 
-    # v3.2 After-Hours Guard: Prevents accidental evening/night cron triggers from sending ₹0 EOD reports
     if now_ist.hour > 15 or (now_ist.hour == 15 and now_ist.minute >= 35):
         print(f"After Market Hours ({now_ist.strftime('%H:%M')}) - Exiting cleanly without empty EOD.")
         return
@@ -1023,7 +1054,7 @@ def run_bot():
         f"⏱️ <b>Entry Window:</b> 9:30 AM – 3:00 PM | 10m Entry + 15m Trend (NIFTY: 65 | BN: 30)\n"
         f"🎯 <b>Quality Gate:</b> ≥ 2/5 Confluence OR Strong Trend (10m ADX > 30)\n"
         f"🛡️ <b>Risk & Trail:</b> ₹900 SL Cap | +8% Cost → +12% (+6%) → +16% (+12%) → +20% Target\n"
-        f"🔄 <b>Protections:</b> Auto-Reconnect + After-Hours Guard + Alice Blue F&O/EQ Parser\n"
+        f"🔄 <b>Protections:</b> Auto-Reconnect + Exact Expiry Match + LTP Alert + Alice Blue F&O/EQ\n"
         f"📲 <b>Broker Channel:</b> {ch_status}"
     )
 
