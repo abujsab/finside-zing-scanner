@@ -17,6 +17,28 @@
       "pnl": 0.0,
       "reason": "",
       "closed_time": ""
+    },
+    {
+      "pair": "XAU/USD",
+      "side": "BUY",
+      "strategy": "1H Trend + 15M EMA Cross",
+      "session": "London Session",
+      "entry": 3784.96,
+      "sl": 3771.02,
+      "target": 3808.19,
+      "units": 7.91,
+      "time": "2026-12-10 16:50 IST"
+    },
+    {
+      "pair": "GBP/USD",
+      "side": "SELL",
+      "strategy": "1H Trend + 15M EMA Cross",
+      "session": "London Session",
+      "entry": 1.30287,
+      "sl": 1.30398,
+      "target": 1.30102,
+      "units": 99374.59,
+      "time": "2026-12-10 16:51 IST"
     }
   ],
   "closed_trades": [
@@ -787,9 +809,9 @@
     }
   ],
   "last_prices": {
-    "XAU/USD": 3783.08195,
-    "EUR/USD": 1.08733,
-    "GBP/USD": 1.30335,
-    "USD/JPY": 161.18761
+    "XAU/USD": 3784.96127,
+    "EUR/USD": 1.08707,
+    "GBP/USD": 1.30287,
+    "USD/JPY": 161.18108
   }
 }
