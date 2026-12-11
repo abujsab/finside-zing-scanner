@@ -2,7 +2,22 @@
   "balance": 11396.49,
   "paused": false,
   "last_update_id": 604215589,
-  "open_trades": [],
+  "open_trades": [
+    {
+      "symbol": "XAU/USD",
+      "direction": "SELL",
+      "strategy": "Supertrend + Prime Scalper",
+      "session": "New York Session \ud83c\uddfa\ud83c\uddf8",
+      "entry": 3721.05,
+      "sl": 3733.73,
+      "tp1": 3708.37,
+      "tp2": 3698.86,
+      "risk_amt": 110.57,
+      "decimals": 2,
+      "trailed_to_cost": false,
+      "opened_at": "2026-12-12 01:30 IST"
+    }
+  ],
   "closed_trades": [
     {
       "pair": "EUR/USD",
@@ -939,24 +954,24 @@
   "initial_capital": 10000.0,
   "last_signal_candle": {
     "USD/JPY": "2026-12-11 11:45:00",
-    "XAU/USD": "2026-12-11 12:00:00"
+    "XAU/USD": "2026-12-12 06:30:00"
   },
   "htf_cache": {
     "XAU/USD": {
       "trend": "BEAR",
-      "updated_at": 1797015651.3568325
+      "updated_at": 1797019246.498387
     },
     "EUR/USD": {
       "trend": "BEAR",
-      "updated_at": 1797015667.5908558
+      "updated_at": 1797019263.2048435
     },
     "GBP/USD": {
       "trend": "BEAR",
-      "updated_at": 1797015683.810685
+      "updated_at": 1797019279.3489437
     },
     "USD/JPY": {
       "trend": "BEAR",
-      "updated_at": 1797015700.0525193
+      "updated_at": 1797019295.4388905
     }
   },
   "daily_sl_date": "2026-12-12",
