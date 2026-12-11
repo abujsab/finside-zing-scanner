@@ -2,7 +2,22 @@
   "balance": 11396.49,
   "paused": false,
   "last_update_id": 604215589,
-  "open_trades": [],
+  "open_trades": [
+    {
+      "symbol": "USD/JPY",
+      "direction": "BUY",
+      "strategy": "Bollinger Trend Pullback",
+      "session": "Asian / Sydney Session \ud83c\udf0f",
+      "entry": 161.556,
+      "sl": 161.402,
+      "tp1": 161.71,
+      "tp2": 161.826,
+      "risk_amt": 111.69,
+      "decimals": 3,
+      "trailed_to_cost": false,
+      "opened_at": "2026-12-11 06:30 IST"
+    }
+  ],
   "closed_trades": [
     {
       "pair": "EUR/USD",
@@ -902,24 +917,24 @@
   "capital": 11168.57,
   "initial_capital": 10000.0,
   "last_signal_candle": {
-    "USD/JPY": "2026-12-11 10:45:00"
+    "USD/JPY": "2026-12-11 11:45:00"
   },
   "htf_cache": {
     "XAU/USD": {
       "trend": "BEAR",
-      "updated_at": 1796947254.8227785
+      "updated_at": 1796950850.5026293
     },
     "EUR/USD": {
       "trend": "BEAR",
-      "updated_at": 1796947270.9398825
+      "updated_at": 1796950866.7490966
     },
     "GBP/USD": {
       "trend": "BEAR",
-      "updated_at": 1796947287.122209
+      "updated_at": 1796950883.067831
     },
     "USD/JPY": {
       "trend": "BULL",
-      "updated_at": 1796947303.2391622
+      "updated_at": 1796950899.3090174
     }
   },
   "daily_sl_date": "2026-12-11",
