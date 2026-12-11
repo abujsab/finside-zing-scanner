@@ -9,12 +9,12 @@
       "strategy": "Bollinger Trend Pullback",
       "session": "Asian / Sydney Session \ud83c\udf0f",
       "entry": 161.556,
-      "sl": 161.402,
+      "sl": 161.556,
       "tp1": 161.71,
       "tp2": 161.826,
       "risk_amt": 111.69,
       "decimals": 3,
-      "trailed_to_cost": false,
+      "trailed_to_cost": true,
       "opened_at": "2026-12-11 06:30 IST"
     }
   ],
