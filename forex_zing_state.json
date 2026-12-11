@@ -2,22 +2,7 @@
   "balance": 11396.49,
   "paused": false,
   "last_update_id": 604215589,
-  "open_trades": [
-    {
-      "symbol": "USD/JPY",
-      "direction": "BUY",
-      "strategy": "Bollinger Trend Pullback",
-      "session": "Asian / Sydney Session \ud83c\udf0f",
-      "entry": 161.556,
-      "sl": 161.556,
-      "tp1": 161.71,
-      "tp2": 161.826,
-      "risk_amt": 111.69,
-      "decimals": 3,
-      "trailed_to_cost": true,
-      "opened_at": "2026-12-11 06:30 IST"
-    }
-  ],
+  "open_trades": [],
   "closed_trades": [
     {
       "pair": "EUR/USD",
@@ -924,6 +909,24 @@
       "pnl": -111.69,
       "result": "SL_HIT",
       "closed_at": "2026-12-11 07:01 IST"
+    },
+    {
+      "symbol": "USD/JPY",
+      "direction": "BUY",
+      "strategy": "Bollinger Trend Pullback",
+      "session": "Asian / Sydney Session \ud83c\udf0f",
+      "entry": 161.556,
+      "sl": 161.556,
+      "tp1": 161.71,
+      "tp2": 161.826,
+      "risk_amt": 111.69,
+      "decimals": 3,
+      "trailed_to_cost": true,
+      "opened_at": "2026-12-11 06:30 IST",
+      "exit_price": 161.556,
+      "pnl": 0.0,
+      "result": "BREAKEVEN_EXIT",
+      "closed_at": "2026-12-11 11:31 IST"
     }
   ],
   "last_prices": {
@@ -941,19 +944,19 @@
   "htf_cache": {
     "XAU/USD": {
       "trend": "BEAR",
-      "updated_at": 1796965249.9269502
+      "updated_at": 1796968847.9310036
     },
     "EUR/USD": {
       "trend": "BEAR",
-      "updated_at": 1796965266.0858505
+      "updated_at": 1796968864.0221655
     },
     "GBP/USD": {
       "trend": "BEAR",
-      "updated_at": 1796965282.334313
+      "updated_at": 1796968880.1252835
     },
     "USD/JPY": {
       "trend": "BULL",
-      "updated_at": 1796965298.4784262
+      "updated_at": 1796968896.2271876
     }
   },
   "daily_sl_date": "2026-12-11",
