@@ -16,6 +16,20 @@
       "decimals": 2,
       "trailed_to_cost": false,
       "opened_at": "2026-12-12 01:30 IST"
+    },
+    {
+      "symbol": "USD/JPY",
+      "direction": "SELL",
+      "strategy": "Inside Candle Breakout",
+      "session": "New York Session \ud83c\uddfa\ud83c\uddf8",
+      "entry": 161.373,
+      "sl": 161.493,
+      "tp1": 161.253,
+      "tp2": 161.163,
+      "risk_amt": 110.57,
+      "decimals": 3,
+      "trailed_to_cost": false,
+      "opened_at": "2026-12-12 02:00 IST"
     }
   ],
   "closed_trades": [
@@ -953,7 +967,7 @@
   "capital": 11056.88,
   "initial_capital": 10000.0,
   "last_signal_candle": {
-    "USD/JPY": "2026-12-11 11:45:00",
+    "USD/JPY": "2026-12-12 07:00:00",
     "XAU/USD": "2026-12-12 06:30:00"
   },
   "htf_cache": {
