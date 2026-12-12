@@ -990,5 +990,8 @@
   },
   "daily_sl_date": "2026-12-12",
   "daily_sl_count": 0,
-  "shield_notified_date": "2026-12-11"
+  "shield_notified_date": "2026-12-11",
+  "shield_bucket_key": "2026-12-12_ASIAN",
+  "session_sl_count": 0,
+  "shield_notified_bucket": ""
 }
