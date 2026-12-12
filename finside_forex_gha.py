@@ -6,7 +6,7 @@ import urllib.parse
 from datetime import datetime, timezone, timedelta
 
 # ==============================================================================
-# FINSIDE ZING FOREX & GOLD 24/5 SCANNER (PRO RISK & MIGRATION EDITION)
+# FINSIDE ZING FOREX & GOLD 24/5 SCANNER (v3.2 - SESSION-SPLIT SHIELD EDITION)
 # ==============================================================================
 
 TWELVE_DATA_API_KEY = os.environ.get("TWELVE_DATA_API_KEY", "").strip()
@@ -16,8 +16,8 @@ TELEGRAM_CHAT_ID = os.environ.get("TELEGRAM_CHAT_ID", "").strip()
 PAIRS = ["XAU/USD", "EUR/USD", "GBP/USD", "USD/JPY"]
 STATE_FILE = "forex_zing_state.json"
 INITIAL_CAPITAL = 10000.0
-RISK_PER_TRADE_PCT = 0.01  # 1% risk per virtual trade
-MAX_DAILY_SL_LIMIT = 3     # Stop new trades for the day after 3 SL hits
+RISK_PER_TRADE_PCT = 0.01   # 1% risk per virtual trade
+MAX_SESSION_SL_LIMIT = 2    # 2 SL limit for Asian session, resets to 2 SL at 12:00 PM IST for London/NY
 
 MIN_SL_FLOOR = {
     "XAU/USD": 3.00,     # Minimum $3.00 SL for Gold
@@ -46,9 +46,32 @@ def is_forex_market_open():
     return True
 
 
+def is_early_asian_dead_zone():
+    """Pause all new entries during 05:00 - 08:00 IST Tokyo open whipsaw window."""
+    hr = get_ist_now().hour
+    return 5 <= hr < 8
+
+
+def get_shield_bucket():
+    """Splits daily loss shield into two independent windows: ASIAN vs LONDON_NY."""
+    now_ist = get_ist_now()
+    hr = now_ist.hour
+    # Window 1: 05:00 to 11:59 IST (Asian Session)
+    if 5 <= hr < 12:
+        return f"{now_ist.strftime('%Y-%m-%d')}_ASIAN", "Asian Session"
+    # Window 2: 12:00 IST to 04:59 IST next morning (London & NY Sessions)
+    if hr >= 12:
+        session_date = now_ist.strftime("%Y-%m-%d")
+    else:
+        session_date = (now_ist - timedelta(days=1)).strftime("%Y-%m-%d")
+    return f"{session_date}_LONDON_NY", "London & NY Session"
+
+
 def get_session_tag():
     hr = get_ist_now().hour
-    if 5 <= hr < 12:
+    if 5 <= hr < 8:
+        return "Early Asian Dead-Zone ⏸️"
+    elif 8 <= hr < 12:
         return "Asian / Sydney Session 🌏"
     elif 12 <= hr < 17:
         return "London Session 🇬🇧"
@@ -105,7 +128,7 @@ def get_telegram_updates(offset=0):
 
 
 def load_state():
-    today_str = get_ist_now().strftime("%Y-%m-%d")
+    bucket_key, _ = get_shield_bucket()
     default_state = {
         "capital": INITIAL_CAPITAL,
         "initial_capital": INITIAL_CAPITAL,
@@ -113,9 +136,9 @@ def load_state():
         "closed_trades": [],
         "last_signal_candle": {},
         "htf_cache": {},
-        "daily_sl_date": today_str,
-        "daily_sl_count": 0,
-        "shield_notified_date": "",
+        "shield_bucket_key": bucket_key,
+        "session_sl_count": 0,
+        "shield_notified_bucket": "",
         "last_update_id": 0
     }
     if os.path.exists(STATE_FILE):
@@ -123,7 +146,6 @@ def load_state():
             with open(STATE_FILE, "r") as f:
                 data = json.load(f)
 
-            # Migrate legacy balance keys if present
             if "capital" not in data:
                 for legacy_key in ["balance", "current_balance", "wallet"]:
                     if legacy_key in data:
@@ -134,7 +156,6 @@ def load_state():
                 if k not in data:
                     data[k] = v
 
-            # Normalize legacy trades ('pair' -> 'symbol', missing 'tp1'/'risk_amt')
             for t in data.get("open_trades", []):
                 if "symbol" not in t:
                     t["symbol"] = t.get("pair", "Unknown")
@@ -152,15 +173,15 @@ def load_state():
                 if "symbol" not in t:
                     t["symbol"] = t.get("pair", "Unknown")
 
-            # Reconcile capital if it got reset to 10000 while closed_trades has historical PnL
             if data["closed_trades"] and data["capital"] == INITIAL_CAPITAL:
                 total_hist_pnl = sum(float(t.get("pnl", 0.0)) for t in data["closed_trades"])
                 if abs(total_hist_pnl) > 0:
                     data["capital"] = round(INITIAL_CAPITAL + total_hist_pnl, 2)
 
-            if data.get("daily_sl_date") != today_str:
-                data["daily_sl_date"] = today_str
-                data["daily_sl_count"] = 0
+            # Reset SL counter automatically when switching between ASIAN and LONDON_NY buckets
+            if data.get("shield_bucket_key") != bucket_key:
+                data["shield_bucket_key"] = bucket_key
+                data["session_sl_count"] = 0
 
             return data
         except Exception as e:
@@ -183,7 +204,7 @@ def fetch_candles(symbol, interval="15min", outputsize=60):
         f"&interval={interval}&outputsize={outputsize}&apikey={TWELVE_DATA_API_KEY}"
     )
     try:
-        req = urllib.request.Request(url, headers={"User-Agent": "FinsideForexBot/3.1"})
+        req = urllib.request.Request(url, headers={"User-Agent": "FinsideForexBot/3.2"})
         with urllib.request.urlopen(req, timeout=20) as resp:
             raw = json.loads(resp.read().decode("utf-8"))
         if raw.get("status") != "ok" or "values" not in raw:
@@ -404,12 +425,17 @@ def analyze_pair(symbol, candles_15m, htf_trend):
 
 
 # ==============================================================================
-# VIRTUAL PAPER TRADING ENGINE
+# VIRTUAL PAPER TRADING ENGINE (WITH SAME-RUN BUG FIX)
 # ==============================================================================
 
 def update_open_trades(state, latest_bars):
     remaining_trades = []
     for trade in state["open_trades"]:
+        # Skip SL/TP evaluation on the exact run the trade was just opened (prevents old candle high/low false hit)
+        if trade.pop("just_opened", False):
+            remaining_trades.append(trade)
+            continue
+
         sym = get_trade_symbol(trade)
         if sym not in latest_bars:
             remaining_trades.append(trade)
@@ -460,7 +486,7 @@ def update_open_trades(state, latest_bars):
                 state["capital"] = round(state["capital"] + pnl, 2)
                 reason_txt = "Breakeven Exit (Cost-Trailed) 🛡️" if is_be else "Stop-Loss Hit ❌"
                 if not is_be:
-                    state["daily_sl_count"] = state.get("daily_sl_count", 0) + 1
+                    state["session_sl_count"] = state.get("session_sl_count", 0) + 1
                 trade.update({
                     "exit_price": trade["sl"],
                     "pnl": pnl,
@@ -513,7 +539,7 @@ def update_open_trades(state, latest_bars):
                 state["capital"] = round(state["capital"] + pnl, 2)
                 reason_txt = "Breakeven Exit (Cost-Trailed) 🛡️" if is_be else "Stop-Loss Hit ❌"
                 if not is_be:
-                    state["daily_sl_count"] = state.get("daily_sl_count", 0) + 1
+                    state["session_sl_count"] = state.get("session_sl_count", 0) + 1
                 trade.update({
                     "exit_price": trade["sl"],
                     "pnl": pnl,
@@ -549,9 +575,9 @@ def process_commands(state, market_snapshot=None):
 
         if text in ["/start", "/help"]:
             send_telegram(
-                "🤖 <b>FINSIDE ZING FOREX & GOLD BOT (PRO SHIELD EDITION)</b>\n\n"
+                "🤖 <b>FINSIDE ZING FOREX & GOLD BOT (v3.2 SESSION SHIELD)</b>\n\n"
                 "• /market - Live Prices, 1H Trend & ADX Status\n"
-                "• /status - Wallet Balance, Shield & Win Rate\n"
+                "• /status - Wallet Balance, Session Shield & Win Rate\n"
                 "• /virtual - Virtual Account & Active Trades Summary\n"
                 "• /open - Active Paper Trades\n"
                 "• /pnl - Pair-wise Performance\n"
@@ -566,7 +592,12 @@ def process_commands(state, market_snapshot=None):
                 for sym, info in market_snapshot.items():
                     trend_icon = "🟢 BULL" if info["trend"] == "BULL" else "🔴 BEAR"
                     adx_status = "⚡ Strong" if info["adx"] >= 20 else "💤 Sideways"
-                    sess_note = "" if is_pair_allowed_in_current_session(sym) else " [⏸️ Asian Pause]"
+                    if is_early_asian_dead_zone():
+                        sess_note = " [⏸️ 5-8 AM Dead-Zone]"
+                    elif not is_pair_allowed_in_current_session(sym):
+                        sess_note = " [⏸️ Asian Pause]"
+                    else:
+                        sess_note = ""
                     lines.append(
                         f"• <b>{sym}</b>: <code>{info['price']}</code>{sess_note}\n"
                         f"  1H Trend: {trend_icon} | ADX: {info['adx']} ({adx_status})"
@@ -579,12 +610,18 @@ def process_commands(state, market_snapshot=None):
             be = sum(1 for t in state["closed_trades"] if float(t.get("pnl", 0)) == 0)
             net_pnl = round(state["capital"] - state["initial_capital"], 2)
             win_rate = round((wins / total_closed * 100), 1) if total_closed > 0 else 0.0
-            sl_today = state.get("daily_sl_count", 0)
-            shield_status = "🛑 ACTIVE (Paused for Today)" if sl_today >= MAX_DAILY_SL_LIMIT else f"🟢 OK ({sl_today}/{MAX_DAILY_SL_LIMIT} SL Today)"
+            _, bucket_label = get_shield_bucket()
+            sl_sess = state.get("session_sl_count", 0)
+            if is_early_asian_dead_zone():
+                shield_status = "⏸️ Early Asian Dead-Zone (Resumes 8:00 AM IST)"
+            elif sl_sess >= MAX_SESSION_SL_LIMIT:
+                shield_status = f"🛑 PAUSED ({sl_sess}/{MAX_SESSION_SL_LIMIT} SL in {bucket_label})"
+            else:
+                shield_status = f"🟢 OK ({sl_sess}/{MAX_SESSION_SL_LIMIT} SL in {bucket_label})"
             msg_lines = [
                 f"📊 <b>FINSIDE FOREX WALLET STATUS</b>",
                 f"• Session: {get_session_tag()}",
-                f"• Daily Loss Shield: {shield_status}",
+                f"• Session Shield: {shield_status}",
                 f"• Balance: <b>${state['capital']}</b> (Net: ${net_pnl})",
                 f"• Open: {len(state['open_trades'])} | Closed: {total_closed} (✅{wins} ❌{losses} 🛡️{be})",
                 f"• Win Rate: <b>{win_rate}%</b>"
@@ -622,23 +659,23 @@ def process_commands(state, market_snapshot=None):
                     lines.append(f"• {sym}: <b>${round(pnl_val, 2)}</b>")
                 send_telegram("\n".join(lines), chat_id)
         elif text == "/reset":
-            today_str = get_ist_now().strftime("%Y-%m-%d")
+            bucket_key, _ = get_shield_bucket()
             state.update({
                 "capital": INITIAL_CAPITAL,
                 "open_trades": [],
                 "closed_trades": [],
                 "last_signal_candle": {},
-                "daily_sl_date": today_str,
-                "daily_sl_count": 0,
-                "shield_notified_date": ""
+                "shield_bucket_key": bucket_key,
+                "session_sl_count": 0,
+                "shield_notified_bucket": ""
             })
             send_telegram("🔄 Virtual Wallet $10,000-க்கு ரீசெட் செய்யப்பட்டது!", chat_id)
 
 
 def run_once():
     now_ist = get_ist_now()
-    today_str = now_ist.strftime("%Y-%m-%d")
-    print(f"[{now_ist.strftime('%Y-%m-%d %H:%M IST')}] Running Pro Forex Scan...")
+    bucket_key, bucket_label = get_shield_bucket()
+    print(f"[{now_ist.strftime('%Y-%m-%d %H:%M IST')}] Running Pro Forex Scan (v3.2)...")
     state = load_state()
 
     if not is_forex_market_open():
@@ -650,13 +687,20 @@ def run_once():
     latest_bars = {}
     market_snapshot = {}
     current_session = get_session_tag()
-    shield_triggered = state.get("daily_sl_count", 0) >= MAX_DAILY_SL_LIMIT
+    dead_zone_active = is_early_asian_dead_zone()
+    shield_triggered = state.get("session_sl_count", 0) >= MAX_SESSION_SL_LIMIT
 
-    if shield_triggered and state.get("shield_notified_date") != today_str:
-        state["shield_notified_date"] = today_str
+    if shield_triggered and state.get("shield_notified_bucket") != bucket_key:
+        state["shield_notified_bucket"] = bucket_key
+        next_window_msg = (
+            "மதியம் 12:00 PM IST (London Open)-க்கு புதிய 2-SL வரம்புடன் தானாக ரீசெட் ஆகும்."
+            if "ASIAN" in bucket_key
+            else "நாளை காலை 8:00 AM IST-க்கு புதிய வரம்புடன் தானாக ரீசெட் ஆகும்."
+        )
         send_telegram(
-            f"🛡️ <b>DAILY LOSS SHIELD TRIGGERED ({MAX_DAILY_SL_LIMIT} SL Hits Today)</b>\n"
-            f"இன்றைய தினம் {MAX_DAILY_SL_LIMIT} ஸ்டாப்-லாஸ் விழுந்ததால், மூலதனத்தைப் பாதுகாக்க புதிய சிக்னல்கள் நாளை வரை நிறுத்தி வைக்கப்பட்டுள்ளன."
+            f"🛡️ <b>SESSION LOSS SHIELD TRIGGERED ({MAX_SESSION_SL_LIMIT} SL in {bucket_label})</b>\n"
+            f"{bucket_label}-ல் {MAX_SESSION_SL_LIMIT} ஸ்டாப்-லாஸ் விழுந்ததால் புதிய சிக்னல்கள் தற்காலிகமாக நிறுத்தப்பட்டுள்ளன.\n"
+            f"• {next_window_msg} (Open trades தொடர்ந்து கண்காணிக்கப்படும்)."
         )
 
     for sym in PAIRS:
@@ -681,7 +725,7 @@ def run_once():
             "adx": adx_val
         }
 
-        if shield_triggered:
+        if dead_zone_active or shield_triggered:
             continue
         if any(get_trade_symbol(t) == sym for t in state["open_trades"]):
             continue
@@ -704,6 +748,7 @@ def run_once():
                 "risk_amt": risk_amt,
                 "decimals": sig["decimals"],
                 "trailed_to_cost": False,
+                "just_opened": True,
                 "opened_at": now_ist.strftime("%Y-%m-%d %H:%M IST")
             })
             send_telegram(
@@ -720,7 +765,7 @@ def run_once():
     process_commands(state, market_snapshot)
     update_open_trades(state, latest_bars)
     save_state(state)
-    print("Pro Forex Scan Completed Successfully.")
+    print("Pro Forex Scan (v3.2) Completed Successfully.")
 
 
 if __name__ == "__main__":
