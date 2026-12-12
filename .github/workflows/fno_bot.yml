@@ -1,8 +1,8 @@
-name: FINSIDE ZING Institutional v3.2
+name: FINSIDE ZING Institutional v3.3
 
 on:
   schedule:
-    # Runs Monday to Friday at 9:15 AM IST (03:45 UTC) so 6-hr limit reaches 3:15 PM+ IST
+    # Runs Monday to Friday at 9:15 AM IST (03:45 UTC)
     - cron: '45 3 * * 1-5'
   workflow_dispatch:
 
@@ -37,7 +37,7 @@ jobs:
           pip install --upgrade pip
           pip install smartapi-python pyotp pytz requests numpy pandas openpyxl logzero websocket-client
 
-      - name: Run FINSIDE ZING v3.2
+      - name: Run FINSIDE ZING v3.3
         env:
           ANGEL_API_KEY: ${{ secrets.ANGEL_API_KEY }}
           ANGEL_CLIENT_ID: ${{ secrets.ANGEL_CLIENT_ID }}
