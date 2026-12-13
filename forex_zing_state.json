@@ -16,20 +16,6 @@
       "decimals": 2,
       "trailed_to_cost": false,
       "opened_at": "2026-12-12 01:30 IST"
-    },
-    {
-      "symbol": "USD/JPY",
-      "direction": "SELL",
-      "strategy": "Inside Candle Breakout",
-      "session": "New York Session \ud83c\uddfa\ud83c\uddf8",
-      "entry": 161.373,
-      "sl": 161.493,
-      "tp1": 161.253,
-      "tp2": 161.163,
-      "risk_amt": 110.57,
-      "decimals": 3,
-      "trailed_to_cost": false,
-      "opened_at": "2026-12-12 02:00 IST"
     }
   ],
   "closed_trades": [
@@ -956,6 +942,24 @@
       "pnl": 0.0,
       "result": "BREAKEVEN_EXIT",
       "closed_at": "2026-12-11 11:31 IST"
+    },
+    {
+      "symbol": "USD/JPY",
+      "direction": "SELL",
+      "strategy": "Inside Candle Breakout",
+      "session": "New York Session \ud83c\uddfa\ud83c\uddf8",
+      "entry": 161.373,
+      "sl": 161.373,
+      "tp1": 161.253,
+      "tp2": 161.163,
+      "risk_amt": 110.57,
+      "decimals": 3,
+      "trailed_to_cost": true,
+      "opened_at": "2026-12-12 02:00 IST",
+      "exit_price": 161.373,
+      "pnl": 0.0,
+      "result": "BREAKEVEN_EXIT",
+      "closed_at": "2026-12-14 02:31 IST"
     }
   ],
   "last_prices": {
@@ -972,20 +976,20 @@
   },
   "htf_cache": {
     "XAU/USD": {
-      "trend": "BEAR",
-      "updated_at": 1797019246.498387
+      "trend": "BULL",
+      "updated_at": 1797195652.0145552
     },
     "EUR/USD": {
       "trend": "BEAR",
-      "updated_at": 1797019263.2048435
+      "updated_at": 1797195668.291746
     },
     "GBP/USD": {
       "trend": "BEAR",
-      "updated_at": 1797019279.3489437
+      "updated_at": 1797195684.5808036
     },
     "USD/JPY": {
-      "trend": "BEAR",
-      "updated_at": 1797019295.4388905
+      "trend": "BULL",
+      "updated_at": 1797195700.8687367
     }
   },
   "daily_sl_date": "2026-12-12",
