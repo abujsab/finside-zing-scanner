@@ -2,22 +2,7 @@
   "balance": 11396.49,
   "paused": false,
   "last_update_id": 604215589,
-  "open_trades": [
-    {
-      "symbol": "XAU/USD",
-      "direction": "SELL",
-      "strategy": "Inside Candle Breakout",
-      "session": "London Session \ud83c\uddec\ud83c\udde7",
-      "entry": 3686.59,
-      "sl": 3696.68,
-      "tp1": 3676.5,
-      "tp2": 3668.93,
-      "risk_amt": 109.16,
-      "decimals": 2,
-      "trailed_to_cost": false,
-      "opened_at": "2026-12-14 15:50 IST"
-    }
-  ],
+  "open_trades": [],
   "closed_trades": [
     {
       "pair": "EUR/USD",
@@ -1032,6 +1017,24 @@
       "pnl": -110.27,
       "result": "SL_HIT",
       "closed_at": "2026-12-14 14:25 IST"
+    },
+    {
+      "symbol": "XAU/USD",
+      "direction": "SELL",
+      "strategy": "Inside Candle Breakout",
+      "session": "London Session \ud83c\uddec\ud83c\udde7",
+      "entry": 3686.59,
+      "sl": 3686.59,
+      "tp1": 3676.5,
+      "tp2": 3668.93,
+      "risk_amt": 109.16,
+      "decimals": 2,
+      "trailed_to_cost": true,
+      "opened_at": "2026-12-14 15:50 IST",
+      "exit_price": 3686.59,
+      "pnl": 0.0,
+      "result": "BREAKEVEN_EXIT",
+      "closed_at": "2026-12-14 16:11 IST"
     }
   ],
   "last_prices": {
