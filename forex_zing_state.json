@@ -2,22 +2,7 @@
   "balance": 11396.49,
   "paused": false,
   "last_update_id": 604215589,
-  "open_trades": [
-    {
-      "symbol": "GBP/USD",
-      "direction": "SELL",
-      "strategy": "Inside Candle Breakout",
-      "session": "London-NY Overlap \ud83d\udd25",
-      "entry": 1.28694,
-      "sl": 1.288,
-      "tp1": 1.28588,
-      "tp2": 1.28509,
-      "risk_amt": 109.16,
-      "decimals": 5,
-      "trailed_to_cost": false,
-      "opened_at": "2026-12-14 17:50 IST"
-    }
-  ],
+  "open_trades": [],
   "closed_trades": [
     {
       "pair": "EUR/USD",
@@ -1068,6 +1053,24 @@
       "pnl": 0.0,
       "result": "BREAKEVEN_EXIT",
       "closed_at": "2026-12-14 16:55 IST"
+    },
+    {
+      "symbol": "GBP/USD",
+      "direction": "SELL",
+      "strategy": "Inside Candle Breakout",
+      "session": "London-NY Overlap \ud83d\udd25",
+      "entry": 1.28694,
+      "sl": 1.288,
+      "tp1": 1.28588,
+      "tp2": 1.28509,
+      "risk_amt": 109.16,
+      "decimals": 5,
+      "trailed_to_cost": false,
+      "opened_at": "2026-12-14 17:50 IST",
+      "exit_price": 1.288,
+      "pnl": -109.16,
+      "result": "SL_HIT",
+      "closed_at": "2026-12-14 18:01 IST"
     }
   ],
   "last_prices": {
@@ -1076,7 +1079,7 @@
     "GBP/USD": 1.29849,
     "USD/JPY": 161.34869
   },
-  "capital": 10916.23,
+  "capital": 10807.07,
   "initial_capital": 10000.0,
   "last_signal_candle": {
     "USD/JPY": "2026-12-12 07:00:00",
@@ -1105,6 +1108,6 @@
   "daily_sl_count": 0,
   "shield_notified_date": "2026-12-11",
   "shield_bucket_key": "2026-12-14_LONDON_NY",
-  "session_sl_count": 1,
+  "session_sl_count": 2,
   "shield_notified_bucket": "2026-12-14_ASIAN"
 }
