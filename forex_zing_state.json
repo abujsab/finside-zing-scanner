@@ -2,7 +2,22 @@
   "balance": 11396.49,
   "paused": false,
   "last_update_id": 604215589,
-  "open_trades": [],
+  "open_trades": [
+    {
+      "symbol": "GBP/USD",
+      "direction": "SELL",
+      "strategy": "Inside Candle Breakout",
+      "session": "London Session \ud83c\uddec\ud83c\udde7",
+      "entry": 1.28914,
+      "sl": 1.29022,
+      "tp1": 1.28806,
+      "tp2": 1.28725,
+      "risk_amt": 110.27,
+      "decimals": 5,
+      "trailed_to_cost": false,
+      "opened_at": "2026-12-14 14:20 IST"
+    }
+  ],
   "closed_trades": [
     {
       "pair": "EUR/USD",
@@ -1011,7 +1026,8 @@
   "initial_capital": 10000.0,
   "last_signal_candle": {
     "USD/JPY": "2026-12-12 07:00:00",
-    "XAU/USD": "2026-12-14 17:15:00"
+    "XAU/USD": "2026-12-14 17:15:00",
+    "GBP/USD": "2026-12-14 19:30:00"
   },
   "htf_cache": {
     "XAU/USD": {
