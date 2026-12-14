@@ -2,22 +2,7 @@
   "balance": 11396.49,
   "paused": false,
   "last_update_id": 604215589,
-  "open_trades": [
-    {
-      "symbol": "XAU/USD",
-      "direction": "BUY",
-      "strategy": "Bollinger Trend Pullback",
-      "session": "Asian / Sydney Session \ud83c\udf0f",
-      "entry": 3718.39,
-      "sl": 3708.07,
-      "tp1": 3728.71,
-      "tp2": 3736.45,
-      "risk_amt": 109.46,
-      "decimals": 2,
-      "trailed_to_cost": false,
-      "opened_at": "2026-12-14 08:15 IST"
-    }
-  ],
+  "open_trades": [],
   "closed_trades": [
     {
       "pair": "EUR/USD",
@@ -978,6 +963,24 @@
       "pnl": -110.57,
       "result": "SL_HIT",
       "closed_at": "2026-12-14 05:01 IST"
+    },
+    {
+      "symbol": "XAU/USD",
+      "direction": "BUY",
+      "strategy": "Bollinger Trend Pullback",
+      "session": "Asian / Sydney Session \ud83c\udf0f",
+      "entry": 3718.39,
+      "sl": 3708.07,
+      "tp1": 3728.71,
+      "tp2": 3736.45,
+      "risk_amt": 109.46,
+      "decimals": 2,
+      "trailed_to_cost": false,
+      "opened_at": "2026-12-14 08:15 IST",
+      "exit_price": 3708.07,
+      "pnl": -109.46,
+      "result": "SL_HIT",
+      "closed_at": "2026-12-14 09:01 IST"
     }
   ],
   "last_prices": {
@@ -986,7 +989,7 @@
     "GBP/USD": 1.29849,
     "USD/JPY": 161.34869
   },
-  "capital": 10946.31,
+  "capital": 10836.85,
   "initial_capital": 10000.0,
   "last_signal_candle": {
     "USD/JPY": "2026-12-12 07:00:00",
@@ -1014,6 +1017,6 @@
   "daily_sl_count": 0,
   "shield_notified_date": "2026-12-11",
   "shield_bucket_key": "2026-12-14_ASIAN",
-  "session_sl_count": 1,
+  "session_sl_count": 2,
   "shield_notified_bucket": ""
 }
