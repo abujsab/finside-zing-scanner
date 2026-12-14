@@ -1089,19 +1089,19 @@
   "htf_cache": {
     "XAU/USD": {
       "trend": "BEAR",
-      "updated_at": 1797282056.5087786
+      "updated_at": 1797285648.0778306
     },
     "EUR/USD": {
       "trend": "BEAR",
-      "updated_at": 1797282072.622957
+      "updated_at": 1797285664.6335886
     },
     "GBP/USD": {
       "trend": "BEAR",
-      "updated_at": 1797282088.6970174
+      "updated_at": 1797285680.8555095
     },
     "USD/JPY": {
       "trend": "BULL",
-      "updated_at": 1797282105.0532823
+      "updated_at": 1797285696.9401603
     }
   },
   "daily_sl_date": "2026-12-12",
