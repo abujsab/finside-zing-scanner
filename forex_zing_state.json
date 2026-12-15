@@ -4,20 +4,6 @@
   "last_update_id": 604215589,
   "open_trades": [
     {
-      "symbol": "XAU/USD",
-      "direction": "SELL",
-      "strategy": "Inside Candle Breakout",
-      "session": "Asian / Sydney Session \ud83c\udf0f",
-      "entry": 3698.25,
-      "sl": 3708.63,
-      "tp1": 3687.87,
-      "tp2": 3680.09,
-      "risk_amt": 106.99,
-      "decimals": 2,
-      "trailed_to_cost": false,
-      "opened_at": "2026-12-15 11:15 IST"
-    },
-    {
       "symbol": "EUR/USD",
       "direction": "SELL",
       "strategy": "Supertrend + Prime Scalper",
@@ -1136,6 +1122,24 @@
       "pnl": 187.23,
       "result": "TARGET_HIT",
       "closed_at": "2026-12-15 12:35 IST"
+    },
+    {
+      "symbol": "XAU/USD",
+      "direction": "SELL",
+      "strategy": "Inside Candle Breakout",
+      "session": "Asian / Sydney Session \ud83c\udf0f",
+      "entry": 3698.25,
+      "sl": 3708.63,
+      "tp1": 3687.87,
+      "tp2": 3680.09,
+      "risk_amt": 106.99,
+      "decimals": 2,
+      "trailed_to_cost": false,
+      "opened_at": "2026-12-15 11:15 IST",
+      "exit_price": 3708.63,
+      "pnl": -106.99,
+      "result": "SL_HIT",
+      "closed_at": "2026-12-15 13:15 IST"
     }
   ],
   "last_prices": {
@@ -1144,7 +1148,7 @@
     "GBP/USD": 1.29849,
     "USD/JPY": 161.34869
   },
-  "capital": 10886.23,
+  "capital": 10779.24,
   "initial_capital": 10000.0,
   "last_signal_candle": {
     "USD/JPY": "2026-12-12 07:00:00",
@@ -1174,6 +1178,6 @@
   "daily_sl_count": 0,
   "shield_notified_date": "2026-12-11",
   "shield_bucket_key": "2026-12-15_LONDON_NY",
-  "session_sl_count": 0,
+  "session_sl_count": 1,
   "shield_notified_bucket": "2026-12-14_LONDON_NY"
 }
