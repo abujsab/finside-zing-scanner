@@ -30,20 +30,6 @@
       "decimals": 5,
       "trailed_to_cost": false,
       "opened_at": "2026-12-15 12:00 IST"
-    },
-    {
-      "symbol": "GBP/USD",
-      "direction": "SELL",
-      "strategy": "1H Trend + 15M EMA Cross",
-      "session": "London Session \ud83c\uddec\ud83c\udde7",
-      "entry": 1.28381,
-      "sl": 1.28481,
-      "tp1": 1.28281,
-      "tp2": 1.28206,
-      "risk_amt": 106.99,
-      "decimals": 5,
-      "trailed_to_cost": false,
-      "opened_at": "2026-12-15 12:00 IST"
     }
   ],
   "closed_trades": [
@@ -1132,6 +1118,24 @@
       "pnl": -108.07,
       "result": "SL_HIT",
       "closed_at": "2026-12-15 10:46 IST"
+    },
+    {
+      "symbol": "GBP/USD",
+      "direction": "SELL",
+      "strategy": "1H Trend + 15M EMA Cross",
+      "session": "London Session \ud83c\uddec\ud83c\udde7",
+      "entry": 1.28381,
+      "sl": 1.28381,
+      "tp1": 1.28281,
+      "tp2": 1.28206,
+      "risk_amt": 106.99,
+      "decimals": 5,
+      "trailed_to_cost": true,
+      "opened_at": "2026-12-15 12:00 IST",
+      "exit_price": 1.28206,
+      "pnl": 187.23,
+      "result": "TARGET_HIT",
+      "closed_at": "2026-12-15 12:35 IST"
     }
   ],
   "last_prices": {
@@ -1140,7 +1144,7 @@
     "GBP/USD": 1.29849,
     "USD/JPY": 161.34869
   },
-  "capital": 10699.0,
+  "capital": 10886.23,
   "initial_capital": 10000.0,
   "last_signal_candle": {
     "USD/JPY": "2026-12-12 07:00:00",
