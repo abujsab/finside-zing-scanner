@@ -1,7 +1,7 @@
 {
   "balance": 11396.49,
   "paused": false,
-  "last_update_id": 604215589,
+  "last_update_id": 604215590,
   "open_trades": [
     {
       "symbol": "EUR/USD",
@@ -15,7 +15,8 @@
       "risk_amt": 104.59,
       "decimals": 5,
       "trailed_to_cost": true,
-      "opened_at": "2026-12-16 16:35 IST"
+      "opened_at": "2026-12-16 16:35 IST",
+      "rr_mult": 1.75
     }
   ],
   "closed_trades": [
