@@ -6,7 +6,7 @@ import urllib.parse
 from datetime import datetime, timezone, timedelta
 
 # ==============================================================================
-# FINSIDE ZING FOREX & GOLD 24/5 SCANNER (v3.2 - SESSION-SPLIT SHIELD EDITION)
+# FINSIDE ZING FOREX & GOLD 24/5 SCANNER (v3.3 - HIGH-PROBABILITY TREND EDITION)
 # ==============================================================================
 
 TWELVE_DATA_API_KEY = os.environ.get("TWELVE_DATA_API_KEY", "").strip()
@@ -16,8 +16,10 @@ TELEGRAM_CHAT_ID = os.environ.get("TELEGRAM_CHAT_ID", "").strip()
 PAIRS = ["XAU/USD", "EUR/USD", "GBP/USD", "USD/JPY"]
 STATE_FILE = "forex_zing_state.json"
 INITIAL_CAPITAL = 10000.0
-RISK_PER_TRADE_PCT = 0.01   # 1% risk per virtual trade
-MAX_SESSION_SL_LIMIT = 2    # 2 SL limit for Asian session, resets to 2 SL at 12:00 PM IST for London/NY
+RISK_PER_TRADE_PCT = 0.01     # 1% risk per virtual trade
+MAX_SESSION_SL_LIMIT = 2      # 2 SL limit for Asian session, resets to 2 SL at 12:00 PM IST for London/NY
+MAX_CONCURRENT_TRADES = 2     # Maximum 2 open trades at any time to prevent correlated drawdown
+TARGET_RR_MULTIPLIER = 1.5    # 1.5R Target (optimized from 1.75R to capture profits before reversals)
 
 MIN_SL_FLOOR = {
     "XAU/USD": 3.00,     # Minimum $3.00 SL for Gold
@@ -56,10 +58,8 @@ def get_shield_bucket():
     """Splits daily loss shield into two independent windows: ASIAN vs LONDON_NY."""
     now_ist = get_ist_now()
     hr = now_ist.hour
-    # Window 1: 05:00 to 11:59 IST (Asian Session)
     if 5 <= hr < 12:
         return f"{now_ist.strftime('%Y-%m-%d')}_ASIAN", "Asian Session"
-    # Window 2: 12:00 IST to 04:59 IST next morning (London & NY Sessions)
     if hr >= 12:
         session_date = now_ist.strftime("%Y-%m-%d")
     else:
@@ -168,6 +168,8 @@ def load_state():
                     t["tp1"] = round(entry + risk_dist if t.get("direction") == "BUY" else entry - risk_dist, 5)
                 if "risk_amt" not in t:
                     t["risk_amt"] = round(data["capital"] * RISK_PER_TRADE_PCT, 2)
+                if "rr_mult" not in t:
+                    t["rr_mult"] = 1.75
 
             for t in data.get("closed_trades", []):
                 if "symbol" not in t:
@@ -178,7 +180,6 @@ def load_state():
                 if abs(total_hist_pnl) > 0:
                     data["capital"] = round(INITIAL_CAPITAL + total_hist_pnl, 2)
 
-            # Reset SL counter automatically when switching between ASIAN and LONDON_NY buckets
             if data.get("shield_bucket_key") != bucket_key:
                 data["shield_bucket_key"] = bucket_key
                 data["session_sl_count"] = 0
@@ -204,7 +205,7 @@ def fetch_candles(symbol, interval="15min", outputsize=60):
         f"&interval={interval}&outputsize={outputsize}&apikey={TWELVE_DATA_API_KEY}"
     )
     try:
-        req = urllib.request.Request(url, headers={"User-Agent": "FinsideForexBot/3.2"})
+        req = urllib.request.Request(url, headers={"User-Agent": "FinsideForexBot/3.3"})
         with urllib.request.urlopen(req, timeout=20) as resp:
             raw = json.loads(resp.read().decode("utf-8"))
         if raw.get("status") != "ok" or "values" not in raw:
@@ -327,18 +328,8 @@ def calc_supertrend(candles, period=10, multiplier=3.0):
     return ("BUY" if close_prev >= hl2 else "SELL"), (lower if close_prev >= hl2 else upper)
 
 
-def calc_bollinger(closes, period=20, std_mult=2.0):
-    if len(closes) < period:
-        return closes[-1], closes[-1], closes[-1]
-    window = closes[-period:]
-    sma = sum(window) / period
-    variance = sum((x - sma) ** 2 for x in window) / period
-    sd = variance ** 0.5
-    return sma + std_mult * sd, sma, sma - std_mult * sd
-
-
 # ==============================================================================
-# FINSIDE ZING MULTI-STRATEGY ENGINE
+# FINSIDE ZING HIGH-PROBABILITY TREND ENGINE (v3.3)
 # ==============================================================================
 
 def analyze_pair(symbol, candles_15m, htf_trend):
@@ -360,7 +351,6 @@ def analyze_pair(symbol, candles_15m, htf_trend):
     ema9 = calc_ema(closes_15, 9)
     ema21 = calc_ema(closes_15, 21)
     st_dir, _ = calc_supertrend(candles_15m, 10, 3.0)
-    bb_up, _, bb_low = calc_bollinger(closes_15, 20, 2.0)
 
     signal_dir = None
     strategy_name = None
@@ -377,20 +367,6 @@ def analyze_pair(symbol, candles_15m, htf_trend):
     elif st_dir == "SELL" and c_sig["close"] < ema9[-1] and c_prev["close"] >= ema9[-2] and htf_trend == "BEAR":
         signal_dir, strategy_name = "SELL", "Supertrend + Prime Scalper"
 
-    # 3. Inside Candle Breakout
-    elif c_sig["high"] < c_prev["high"] and c_sig["low"] > c_prev["low"]:
-        live_c = candles_15m[-1]
-        if live_c["close"] > c_prev["high"] and htf_trend == "BULL":
-            signal_dir, strategy_name = "BUY", "Inside Candle Breakout"
-        elif live_c["close"] < c_prev["low"] and htf_trend == "BEAR":
-            signal_dir, strategy_name = "SELL", "Inside Candle Breakout"
-
-    # 4. Bollinger Band Trend Pullback
-    elif c_prev["low"] <= bb_low and c_sig["close"] > bb_low and c_sig["close"] > c_sig["open"] and htf_trend == "BULL":
-        signal_dir, strategy_name = "BUY", "Bollinger Trend Pullback"
-    elif c_prev["high"] >= bb_up and c_sig["close"] < bb_up and c_sig["close"] < c_sig["open"] and htf_trend == "BEAR":
-        signal_dir, strategy_name = "SELL", "Bollinger Trend Pullback"
-
     if not signal_dir:
         return None
 
@@ -404,11 +380,11 @@ def analyze_pair(symbol, candles_15m, htf_trend):
     if signal_dir == "BUY":
         sl = round(entry - sl_dist, decimals)
         tp1 = round(entry + sl_dist, decimals)
-        tp2 = round(entry + (1.75 * sl_dist), decimals)
+        tp2 = round(entry + (TARGET_RR_MULTIPLIER * sl_dist), decimals)
     else:
         sl = round(entry + sl_dist, decimals)
         tp1 = round(entry - sl_dist, decimals)
-        tp2 = round(entry - (1.75 * sl_dist), decimals)
+        tp2 = round(entry - (TARGET_RR_MULTIPLIER * sl_dist), decimals)
 
     return {
         "symbol": symbol,
@@ -425,13 +401,12 @@ def analyze_pair(symbol, candles_15m, htf_trend):
 
 
 # ==============================================================================
-# VIRTUAL PAPER TRADING ENGINE (WITH SAME-RUN BUG FIX)
+# VIRTUAL PAPER TRADING ENGINE
 # ==============================================================================
 
 def update_open_trades(state, latest_bars):
     remaining_trades = []
     for trade in state["open_trades"]:
-        # Skip SL/TP evaluation on the exact run the trade was just opened (prevents old candle high/low false hit)
         if trade.pop("just_opened", False):
             remaining_trades.append(trade)
             continue
@@ -450,6 +425,7 @@ def update_open_trades(state, latest_bars):
         tp1 = float(trade["tp1"])
         tp2 = float(trade["tp2"])
         risk_amt = float(trade.get("risk_amt", 100.0))
+        rr_mult = float(trade.get("rr_mult", TARGET_RR_MULTIPLIER))
 
         if direction == "BUY":
             if not trade.get("trailed_to_cost") and c_high >= tp1:
@@ -462,7 +438,7 @@ def update_open_trades(state, latest_bars):
                 )
 
             if c_high >= tp2:
-                pnl = round(risk_amt * 1.75, 2)
+                pnl = round(risk_amt * rr_mult, 2)
                 state["capital"] = round(state["capital"] + pnl, 2)
                 trade.update({
                     "exit_price": tp2,
@@ -473,7 +449,7 @@ def update_open_trades(state, latest_bars):
                 state["closed_trades"].append(trade)
                 send_telegram(
                     f"✅ <b>TRADE CLOSED: {sym} (BUY)</b>\n"
-                    f"Reason: Target Hit 🎯\n"
+                    f"Reason: Target Hit 🎯 ({rr_mult}R)\n"
                     f"Entry: <code>{entry}</code> | Exit: <code>{tp2}</code>\n"
                     f"Realized P&L: <b>+${pnl}</b>\n"
                     f"New Balance: <b>${state['capital']}</b>"
@@ -515,7 +491,7 @@ def update_open_trades(state, latest_bars):
                 )
 
             if c_low <= tp2:
-                pnl = round(risk_amt * 1.75, 2)
+                pnl = round(risk_amt * rr_mult, 2)
                 state["capital"] = round(state["capital"] + pnl, 2)
                 trade.update({
                     "exit_price": tp2,
@@ -526,7 +502,7 @@ def update_open_trades(state, latest_bars):
                 state["closed_trades"].append(trade)
                 send_telegram(
                     f"✅ <b>TRADE CLOSED: {sym} (SELL)</b>\n"
-                    f"Reason: Target Hit 🎯\n"
+                    f"Reason: Target Hit 🎯 ({rr_mult}R)\n"
                     f"Entry: <code>{entry}</code> | Exit: <code>{tp2}</code>\n"
                     f"Realized P&L: <b>+${pnl}</b>\n"
                     f"New Balance: <b>${state['capital']}</b>"
@@ -575,7 +551,7 @@ def process_commands(state, market_snapshot=None):
 
         if text in ["/start", "/help"]:
             send_telegram(
-                "🤖 <b>FINSIDE ZING FOREX & GOLD BOT (v3.2 SESSION SHIELD)</b>\n\n"
+                "🤖 <b>FINSIDE ZING FOREX & GOLD BOT (v3.3 TREND EDITION)</b>\n\n"
                 "• /market - Live Prices, 1H Trend & ADX Status\n"
                 "• /status - Wallet Balance, Session Shield & Win Rate\n"
                 "• /virtual - Virtual Account & Active Trades Summary\n"
@@ -623,7 +599,7 @@ def process_commands(state, market_snapshot=None):
                 f"• Session: {get_session_tag()}",
                 f"• Session Shield: {shield_status}",
                 f"• Balance: <b>${state['capital']}</b> (Net: ${net_pnl})",
-                f"• Open: {len(state['open_trades'])} | Closed: {total_closed} (✅{wins} ❌{losses} 🛡️{be})",
+                f"• Open: {len(state['open_trades'])}/{MAX_CONCURRENT_TRADES} | Closed: {total_closed} (✅{wins} ❌{losses} 🛡️{be})",
                 f"• Win Rate: <b>{win_rate}%</b>"
             ]
             if state["open_trades"]:
@@ -637,7 +613,7 @@ def process_commands(state, market_snapshot=None):
             if not state["open_trades"]:
                 send_telegram("📭 தற்போது Open Trades எதுவும் இல்லை.", chat_id)
             else:
-                lines = ["📌 <b>ACTIVE FOREX PAPER TRADES:</b>\n"]
+                lines = [f"📌 <b>ACTIVE FOREX PAPER TRADES ({len(state['open_trades'])}/{MAX_CONCURRENT_TRADES}):</b>\n"]
                 for t in state["open_trades"]:
                     sym = get_trade_symbol(t)
                     trail = " [🛡️ Cost Trailed]" if t.get("trailed_to_cost") else ""
@@ -675,7 +651,7 @@ def process_commands(state, market_snapshot=None):
 def run_once():
     now_ist = get_ist_now()
     bucket_key, bucket_label = get_shield_bucket()
-    print(f"[{now_ist.strftime('%Y-%m-%d %H:%M IST')}] Running Pro Forex Scan (v3.2)...")
+    print(f"[{now_ist.strftime('%Y-%m-%d %H:%M IST')}] Running Pro Forex Scan (v3.3)...")
     state = load_state()
 
     if not is_forex_market_open():
@@ -727,6 +703,8 @@ def run_once():
 
         if dead_zone_active or shield_triggered:
             continue
+        if len(state["open_trades"]) >= MAX_CONCURRENT_TRADES:
+            continue
         if any(get_trade_symbol(t) == sym for t in state["open_trades"]):
             continue
         if not is_pair_allowed_in_current_session(sym):
@@ -746,6 +724,7 @@ def run_once():
                 "tp1": sig["tp1"],
                 "tp2": sig["tp2"],
                 "risk_amt": risk_amt,
+                "rr_mult": TARGET_RR_MULTIPLIER,
                 "decimals": sig["decimals"],
                 "trailed_to_cost": False,
                 "just_opened": True,
@@ -758,14 +737,14 @@ def run_once():
                 f"Entry: <code>{sig['entry']}</code>\n"
                 f"Stop-Loss: <code>{sig['sl']}</code>\n"
                 f"Cost-Trail (1:1): <code>{sig['tp1']}</code>\n"
-                f"Target: <code>{sig['tp2']}</code>\n"
+                f"Target ({TARGET_RR_MULTIPLIER}R): <code>{sig['tp2']}</code>\n"
                 f"Risk: <b>${risk_amt} (1%)</b>"
             )
 
     process_commands(state, market_snapshot)
     update_open_trades(state, latest_bars)
     save_state(state)
-    print("Pro Forex Scan (v3.2) Completed Successfully.")
+    print("Pro Forex Scan (v3.3) Completed Successfully.")
 
 
 if __name__ == "__main__":
