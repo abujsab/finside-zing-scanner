@@ -4,20 +4,6 @@
   "last_update_id": 604215589,
   "open_trades": [
     {
-      "symbol": "EUR/USD",
-      "direction": "SELL",
-      "strategy": "Bollinger Trend Pullback",
-      "session": "London Session \ud83c\uddec\ud83c\udde7",
-      "entry": 1.0741,
-      "sl": 1.0751,
-      "tp1": 1.0731,
-      "tp2": 1.07235,
-      "risk_amt": 105.64,
-      "decimals": 5,
-      "trailed_to_cost": false,
-      "opened_at": "2026-12-16 13:20 IST"
-    },
-    {
       "symbol": "USD/JPY",
       "direction": "BUY",
       "strategy": "Supertrend + Prime Scalper",
@@ -1190,6 +1176,24 @@
       "pnl": -107.79,
       "result": "SL_HIT",
       "closed_at": "2026-12-15 18:51 IST"
+    },
+    {
+      "symbol": "EUR/USD",
+      "direction": "SELL",
+      "strategy": "Bollinger Trend Pullback",
+      "session": "London Session \ud83c\uddec\ud83c\udde7",
+      "entry": 1.0741,
+      "sl": 1.0741,
+      "tp1": 1.0731,
+      "tp2": 1.07235,
+      "risk_amt": 105.64,
+      "decimals": 5,
+      "trailed_to_cost": true,
+      "opened_at": "2026-12-16 13:20 IST",
+      "exit_price": 1.0741,
+      "pnl": 0.0,
+      "result": "BREAKEVEN_EXIT",
+      "closed_at": "2026-12-16 13:46 IST"
     }
   ],
   "last_prices": {
