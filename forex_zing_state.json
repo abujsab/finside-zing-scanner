@@ -9,12 +9,12 @@
       "strategy": "Inside Candle Breakout",
       "session": "London Session \ud83c\uddec\ud83c\udde7",
       "entry": 1.07084,
-      "sl": 1.07184,
+      "sl": 1.07084,
       "tp1": 1.06984,
       "tp2": 1.06909,
       "risk_amt": 104.59,
       "decimals": 5,
-      "trailed_to_cost": false,
+      "trailed_to_cost": true,
       "opened_at": "2026-12-16 16:35 IST"
     }
   ],
