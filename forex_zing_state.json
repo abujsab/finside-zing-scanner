@@ -17,6 +17,21 @@
       "decimals": 3,
       "trailed_to_cost": false,
       "opened_at": "2026-12-17 08:15 IST"
+    },
+    {
+      "symbol": "XAU/USD",
+      "direction": "SELL",
+      "strategy": "Supertrend + Prime Scalper",
+      "session": "Asian / Sydney Session \ud83c\udf0f",
+      "entry": 3679.0,
+      "sl": 3691.33,
+      "tp1": 3666.67,
+      "tp2": 3660.51,
+      "risk_amt": 103.53,
+      "rr_mult": 1.5,
+      "decimals": 2,
+      "trailed_to_cost": false,
+      "opened_at": "2026-12-17 09:30 IST"
     }
   ],
   "closed_trades": [
@@ -1280,26 +1295,26 @@
   "initial_capital": 10000.0,
   "last_signal_candle": {
     "USD/JPY": "2026-12-17 13:15:00",
-    "XAU/USD": "2026-12-15 19:00:00",
+    "XAU/USD": "2026-12-17 14:30:00",
     "GBP/USD": "2026-12-16 21:15:00",
     "EUR/USD": "2026-12-16 21:45:00"
   },
   "htf_cache": {
     "XAU/USD": {
       "trend": "BEAR",
-      "updated_at": 1797476451.3198535
+      "updated_at": 1797480048.3850849
     },
     "EUR/USD": {
       "trend": "BEAR",
-      "updated_at": 1797476467.5080445
+      "updated_at": 1797480065.0604634
     },
     "GBP/USD": {
       "trend": "BEAR",
-      "updated_at": 1797476483.7166262
+      "updated_at": 1797480081.1866078
     },
     "USD/JPY": {
       "trend": "BULL",
-      "updated_at": 1797476499.9058483
+      "updated_at": 1797480097.303169
     }
   },
   "daily_sl_date": "2026-12-12",
