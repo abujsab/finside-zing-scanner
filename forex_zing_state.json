@@ -4,21 +4,6 @@
   "last_update_id": 604215594,
   "open_trades": [
     {
-      "symbol": "EUR/USD",
-      "direction": "BUY",
-      "strategy": "Supertrend + Prime Scalper",
-      "session": "London Session \ud83c\uddec\ud83c\udde7",
-      "entry": 1.07229,
-      "sl": 1.07129,
-      "tp1": 1.07329,
-      "tp2": 1.07379,
-      "risk_amt": 101.94,
-      "rr_mult": 1.5,
-      "decimals": 5,
-      "trailed_to_cost": false,
-      "opened_at": "2026-12-18 15:35 IST"
-    },
-    {
       "symbol": "GBP/USD",
       "direction": "BUY",
       "strategy": "Supertrend + Prime Scalper",
@@ -1378,6 +1363,25 @@
       "pnl": -101.94,
       "result": "SL_HIT",
       "closed_at": "2026-12-18 15:46 IST"
+    },
+    {
+      "symbol": "EUR/USD",
+      "direction": "BUY",
+      "strategy": "Supertrend + Prime Scalper",
+      "session": "London Session \ud83c\uddec\ud83c\udde7",
+      "entry": 1.07229,
+      "sl": 1.07129,
+      "tp1": 1.07329,
+      "tp2": 1.07379,
+      "risk_amt": 101.94,
+      "rr_mult": 1.5,
+      "decimals": 5,
+      "trailed_to_cost": false,
+      "opened_at": "2026-12-18 15:35 IST",
+      "exit_price": 1.07129,
+      "pnl": -101.94,
+      "result": "SL_HIT",
+      "closed_at": "2026-12-18 16:56 IST"
     }
   ],
   "last_prices": {
@@ -1386,7 +1390,7 @@
     "GBP/USD": 1.29849,
     "USD/JPY": 161.34869
   },
-  "capital": 10092.34,
+  "capital": 9990.4,
   "initial_capital": 10000.0,
   "last_signal_candle": {
     "USD/JPY": "2026-12-18 14:00:00",
@@ -1416,6 +1420,6 @@
   "daily_sl_count": 0,
   "shield_notified_date": "2026-12-11",
   "shield_bucket_key": "2026-12-18_LONDON_NY",
-  "session_sl_count": 1,
+  "session_sl_count": 2,
   "shield_notified_bucket": "2026-12-17_LONDON_NY"
 }
