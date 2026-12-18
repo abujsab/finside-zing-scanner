@@ -9,13 +9,13 @@
       "strategy": "Supertrend + Prime Scalper",
       "session": "London Session \ud83c\uddec\ud83c\udde7",
       "entry": 1.27911,
-      "sl": 1.2778,
+      "sl": 1.27911,
       "tp1": 1.28042,
       "tp2": 1.28107,
       "risk_amt": 100.92,
       "rr_mult": 1.5,
       "decimals": 5,
-      "trailed_to_cost": false,
+      "trailed_to_cost": true,
       "opened_at": "2026-12-18 16:20 IST"
     }
   ],
