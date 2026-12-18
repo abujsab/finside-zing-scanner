@@ -2,23 +2,7 @@
   "balance": 11396.49,
   "paused": false,
   "last_update_id": 604215594,
-  "open_trades": [
-    {
-      "symbol": "USD/JPY",
-      "direction": "SELL",
-      "strategy": "Supertrend + Prime Scalper",
-      "session": "Asian / Sydney Session \ud83c\udf0f",
-      "entry": 161.146,
-      "sl": 161.146,
-      "tp1": 160.939,
-      "tp2": 160.835,
-      "risk_amt": 100.44,
-      "rr_mult": 1.5,
-      "decimals": 3,
-      "trailed_to_cost": true,
-      "opened_at": "2026-12-18 09:00 IST"
-    }
-  ],
+  "open_trades": [],
   "closed_trades": [
     {
       "pair": "EUR/USD",
@@ -1325,6 +1309,25 @@
       "pnl": -103.53,
       "result": "SL_HIT",
       "closed_at": "2026-12-17 18:36 IST"
+    },
+    {
+      "symbol": "USD/JPY",
+      "direction": "SELL",
+      "strategy": "Supertrend + Prime Scalper",
+      "session": "Asian / Sydney Session \ud83c\udf0f",
+      "entry": 161.146,
+      "sl": 161.146,
+      "tp1": 160.939,
+      "tp2": 160.835,
+      "risk_amt": 100.44,
+      "rr_mult": 1.5,
+      "decimals": 3,
+      "trailed_to_cost": true,
+      "opened_at": "2026-12-18 09:00 IST",
+      "exit_price": 160.835,
+      "pnl": 150.66,
+      "result": "TARGET_HIT",
+      "closed_at": "2026-12-18 11:32 IST"
     }
   ],
   "last_prices": {
@@ -1333,7 +1336,7 @@
     "GBP/USD": 1.29849,
     "USD/JPY": 161.34869
   },
-  "capital": 10043.62,
+  "capital": 10194.28,
   "initial_capital": 10000.0,
   "last_signal_candle": {
     "USD/JPY": "2026-12-18 14:00:00",
@@ -1344,19 +1347,19 @@
   "htf_cache": {
     "XAU/USD": {
       "trend": "BULL",
-      "updated_at": 1797570071.3309028
+      "updated_at": 1797573659.1387236
     },
     "EUR/USD": {
       "trend": "BULL",
-      "updated_at": 1797570087.5673244
+      "updated_at": 1797573675.2370691
     },
     "GBP/USD": {
       "trend": "BULL",
-      "updated_at": 1797570103.806964
+      "updated_at": 1797573691.3225322
     },
     "USD/JPY": {
       "trend": "BEAR",
-      "updated_at": 1797570120.0529404
+      "updated_at": 1797573707.4124298
     }
   },
   "daily_sl_date": "2026-12-12",
