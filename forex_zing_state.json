@@ -2,7 +2,23 @@
   "balance": 11396.49,
   "paused": false,
   "last_update_id": 604215594,
-  "open_trades": [],
+  "open_trades": [
+    {
+      "symbol": "USD/JPY",
+      "direction": "SELL",
+      "strategy": "Supertrend + Prime Scalper",
+      "session": "Asian / Sydney Session \ud83c\udf0f",
+      "entry": 161.146,
+      "sl": 161.353,
+      "tp1": 160.939,
+      "tp2": 160.835,
+      "risk_amt": 100.44,
+      "rr_mult": 1.5,
+      "decimals": 3,
+      "trailed_to_cost": false,
+      "opened_at": "2026-12-18 09:00 IST"
+    }
+  ],
   "closed_trades": [
     {
       "pair": "EUR/USD",
@@ -1320,7 +1336,7 @@
   "capital": 10043.62,
   "initial_capital": 10000.0,
   "last_signal_candle": {
-    "USD/JPY": "2026-12-17 13:15:00",
+    "USD/JPY": "2026-12-18 14:00:00",
     "XAU/USD": "2026-12-17 14:30:00",
     "GBP/USD": "2026-12-16 21:15:00",
     "EUR/USD": "2026-12-17 22:15:00"
