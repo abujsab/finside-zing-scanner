@@ -17,6 +17,21 @@
       "decimals": 5,
       "trailed_to_cost": false,
       "opened_at": "2026-12-18 15:30 IST"
+    },
+    {
+      "symbol": "EUR/USD",
+      "direction": "BUY",
+      "strategy": "Supertrend + Prime Scalper",
+      "session": "London Session \ud83c\uddec\ud83c\udde7",
+      "entry": 1.07229,
+      "sl": 1.07129,
+      "tp1": 1.07329,
+      "tp2": 1.07379,
+      "risk_amt": 101.94,
+      "rr_mult": 1.5,
+      "decimals": 5,
+      "trailed_to_cost": false,
+      "opened_at": "2026-12-18 15:35 IST"
     }
   ],
   "closed_trades": [
@@ -1358,7 +1373,7 @@
     "USD/JPY": "2026-12-18 14:00:00",
     "XAU/USD": "2026-12-17 14:30:00",
     "GBP/USD": "2026-12-18 20:45:00",
-    "EUR/USD": "2026-12-17 22:15:00"
+    "EUR/USD": "2026-12-18 20:45:00"
   },
   "htf_cache": {
     "XAU/USD": {
