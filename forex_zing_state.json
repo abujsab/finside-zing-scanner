@@ -2,7 +2,23 @@
   "balance": 11396.49,
   "paused": false,
   "last_update_id": 604215594,
-  "open_trades": [],
+  "open_trades": [
+    {
+      "symbol": "USD/JPY",
+      "direction": "SELL",
+      "strategy": "1H Trend + 15M EMA Cross",
+      "session": "New York Session \ud83c\uddfa\ud83c\uddf8",
+      "entry": 161.803,
+      "sl": 162.102,
+      "tp1": 161.504,
+      "tp2": 161.355,
+      "risk_amt": 99.9,
+      "rr_mult": 1.5,
+      "decimals": 3,
+      "trailed_to_cost": false,
+      "opened_at": "2026-12-21 02:30 IST"
+    }
+  ],
   "closed_trades": [
     {
       "pair": "EUR/USD",
@@ -1396,27 +1412,27 @@
   "capital": 9990.4,
   "initial_capital": 10000.0,
   "last_signal_candle": {
-    "USD/JPY": "2026-12-18 14:00:00",
+    "USD/JPY": "2026-12-21 07:45:00",
     "XAU/USD": "2026-12-17 14:30:00",
     "GBP/USD": "2026-12-18 21:30:00",
     "EUR/USD": "2026-12-18 20:45:00"
   },
   "htf_cache": {
     "XAU/USD": {
-      "trend": "BEAR",
-      "updated_at": 1797624056.7545455
+      "trend": "BULL",
+      "updated_at": 1797800450.5463092
     },
     "EUR/USD": {
-      "trend": "BEAR",
-      "updated_at": 1797624072.8658783
+      "trend": "BULL",
+      "updated_at": 1797800466.7463737
     },
     "GBP/USD": {
-      "trend": "BEAR",
-      "updated_at": 1797624089.1617384
+      "trend": "BULL",
+      "updated_at": 1797800482.9481134
     },
     "USD/JPY": {
-      "trend": "BULL",
-      "updated_at": 1797624105.409913
+      "trend": "BEAR",
+      "updated_at": 1797800499.1283462
     }
   },
   "daily_sl_date": "2026-12-12",
