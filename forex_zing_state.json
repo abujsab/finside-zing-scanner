@@ -9,13 +9,13 @@
       "strategy": "1H Trend + 15M EMA Cross",
       "session": "New York Session \ud83c\uddfa\ud83c\uddf8",
       "entry": 161.803,
-      "sl": 162.102,
+      "sl": 161.803,
       "tp1": 161.504,
       "tp2": 161.355,
       "risk_amt": 99.9,
       "rr_mult": 1.5,
       "decimals": 3,
-      "trailed_to_cost": false,
+      "trailed_to_cost": true,
       "opened_at": "2026-12-21 02:30 IST"
     }
   ],
