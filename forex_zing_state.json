@@ -2,7 +2,23 @@
   "balance": 11396.49,
   "paused": false,
   "last_update_id": 604215594,
-  "open_trades": [],
+  "open_trades": [
+    {
+      "symbol": "USD/JPY",
+      "direction": "SELL",
+      "strategy": "Supertrend + Prime Scalper",
+      "session": "Asian / Sydney Session \ud83c\udf0f",
+      "entry": 161.732,
+      "sl": 161.861,
+      "tp1": 161.603,
+      "tp2": 161.538,
+      "risk_amt": 101.4,
+      "rr_mult": 1.5,
+      "decimals": 3,
+      "trailed_to_cost": false,
+      "opened_at": "2026-12-21 09:30 IST"
+    }
+  ],
   "closed_trades": [
     {
       "pair": "EUR/USD",
@@ -1434,7 +1450,7 @@
   "capital": 10140.25,
   "initial_capital": 10000.0,
   "last_signal_candle": {
-    "USD/JPY": "2026-12-21 07:45:00",
+    "USD/JPY": "2026-12-21 14:45:00",
     "XAU/USD": "2026-12-21 09:30:00",
     "GBP/USD": "2026-12-18 21:30:00",
     "EUR/USD": "2026-12-18 20:45:00"
@@ -1442,19 +1458,19 @@
   "htf_cache": {
     "XAU/USD": {
       "trend": "BULL",
-      "updated_at": 1797822057.672884
+      "updated_at": 1797825651.425228
     },
     "EUR/USD": {
       "trend": "BULL",
-      "updated_at": 1797822073.8640316
+      "updated_at": 1797825667.6134987
     },
     "GBP/USD": {
       "trend": "BULL",
-      "updated_at": 1797822090.0728714
+      "updated_at": 1797825683.826532
     },
     "USD/JPY": {
       "trend": "BEAR",
-      "updated_at": 1797822106.270339
+      "updated_at": 1797825700.0268402
     }
   },
   "daily_sl_date": "2026-12-12",
