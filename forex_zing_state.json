@@ -2,23 +2,7 @@
   "balance": 11396.49,
   "paused": false,
   "last_update_id": 604215594,
-  "open_trades": [
-    {
-      "symbol": "USD/JPY",
-      "direction": "SELL",
-      "strategy": "1H Trend + 15M EMA Cross",
-      "session": "New York Session \ud83c\uddfa\ud83c\uddf8",
-      "entry": 161.803,
-      "sl": 161.803,
-      "tp1": 161.504,
-      "tp2": 161.355,
-      "risk_amt": 99.9,
-      "rr_mult": 1.5,
-      "decimals": 3,
-      "trailed_to_cost": true,
-      "opened_at": "2026-12-21 02:30 IST"
-    }
-  ],
+  "open_trades": [],
   "closed_trades": [
     {
       "pair": "EUR/USD",
@@ -1420,6 +1404,25 @@
       "pnl": 149.85,
       "result": "TARGET_HIT",
       "closed_at": "2026-12-21 04:46 IST"
+    },
+    {
+      "symbol": "USD/JPY",
+      "direction": "SELL",
+      "strategy": "1H Trend + 15M EMA Cross",
+      "session": "New York Session \ud83c\uddfa\ud83c\uddf8",
+      "entry": 161.803,
+      "sl": 161.803,
+      "tp1": 161.504,
+      "tp2": 161.355,
+      "risk_amt": 99.9,
+      "rr_mult": 1.5,
+      "decimals": 3,
+      "trailed_to_cost": true,
+      "opened_at": "2026-12-21 02:30 IST",
+      "exit_price": 161.803,
+      "pnl": 0.0,
+      "result": "BREAKEVEN_EXIT",
+      "closed_at": "2026-12-21 08:31 IST"
     }
   ],
   "last_prices": {
@@ -1439,19 +1442,19 @@
   "htf_cache": {
     "XAU/USD": {
       "trend": "BULL",
-      "updated_at": 1797818454.5862098
+      "updated_at": 1797822057.672884
     },
     "EUR/USD": {
       "trend": "BULL",
-      "updated_at": 1797818470.798999
+      "updated_at": 1797822073.8640316
     },
     "GBP/USD": {
       "trend": "BULL",
-      "updated_at": 1797818487.0140538
+      "updated_at": 1797822090.0728714
     },
     "USD/JPY": {
       "trend": "BEAR",
-      "updated_at": 1797818503.2388446
+      "updated_at": 1797822106.270339
     }
   },
   "daily_sl_date": "2026-12-12",
