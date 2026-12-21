@@ -17,6 +17,21 @@
       "decimals": 3,
       "trailed_to_cost": false,
       "opened_at": "2026-12-21 09:30 IST"
+    },
+    {
+      "symbol": "XAU/USD",
+      "direction": "BUY",
+      "strategy": "Supertrend + Prime Scalper",
+      "session": "Asian / Sydney Session \ud83c\udf0f",
+      "entry": 3655.48,
+      "sl": 3646.49,
+      "tp1": 3664.47,
+      "tp2": 3668.97,
+      "risk_amt": 101.4,
+      "rr_mult": 1.5,
+      "decimals": 2,
+      "trailed_to_cost": false,
+      "opened_at": "2026-12-21 09:45 IST"
     }
   ],
   "closed_trades": [
@@ -1451,7 +1466,7 @@
   "initial_capital": 10000.0,
   "last_signal_candle": {
     "USD/JPY": "2026-12-21 14:45:00",
-    "XAU/USD": "2026-12-21 09:30:00",
+    "XAU/USD": "2026-12-21 14:45:00",
     "GBP/USD": "2026-12-18 21:30:00",
     "EUR/USD": "2026-12-18 20:45:00"
   },
