@@ -17,6 +17,21 @@
       "decimals": 3,
       "trailed_to_cost": false,
       "opened_at": "2026-12-21 09:30 IST"
+    },
+    {
+      "symbol": "XAU/USD",
+      "direction": "BUY",
+      "strategy": "1H Trend + 15M EMA Cross",
+      "session": "Asian / Sydney Session \ud83c\udf0f",
+      "entry": 3656.34,
+      "sl": 3647.19,
+      "tp1": 3665.49,
+      "tp2": 3670.07,
+      "risk_amt": 101.4,
+      "rr_mult": 1.5,
+      "decimals": 2,
+      "trailed_to_cost": false,
+      "opened_at": "2026-12-21 11:15 IST"
     }
   ],
   "closed_trades": [
@@ -1470,7 +1485,7 @@
   "initial_capital": 10000.0,
   "last_signal_candle": {
     "USD/JPY": "2026-12-21 14:45:00",
-    "XAU/USD": "2026-12-21 14:45:00",
+    "XAU/USD": "2026-12-21 16:15:00",
     "GBP/USD": "2026-12-18 21:30:00",
     "EUR/USD": "2026-12-18 20:45:00"
   },
