@@ -1,7 +1,7 @@
 {
   "balance": 11396.49,
   "paused": false,
-  "last_update_id": 604215594,
+  "last_update_id": 604215596,
   "open_trades": [
     {
       "symbol": "USD/JPY",
@@ -17,21 +17,6 @@
       "decimals": 3,
       "trailed_to_cost": false,
       "opened_at": "2026-12-21 09:30 IST"
-    },
-    {
-      "symbol": "XAU/USD",
-      "direction": "BUY",
-      "strategy": "Supertrend + Prime Scalper",
-      "session": "Asian / Sydney Session \ud83c\udf0f",
-      "entry": 3655.48,
-      "sl": 3646.49,
-      "tp1": 3664.47,
-      "tp2": 3668.97,
-      "risk_amt": 101.4,
-      "rr_mult": 1.5,
-      "decimals": 2,
-      "trailed_to_cost": false,
-      "opened_at": "2026-12-21 09:45 IST"
     }
   ],
   "closed_trades": [
@@ -1454,6 +1439,25 @@
       "pnl": 0.0,
       "result": "BREAKEVEN_EXIT",
       "closed_at": "2026-12-21 08:31 IST"
+    },
+    {
+      "symbol": "XAU/USD",
+      "direction": "BUY",
+      "strategy": "Supertrend + Prime Scalper",
+      "session": "Asian / Sydney Session \ud83c\udf0f",
+      "entry": 3655.48,
+      "sl": 3655.48,
+      "tp1": 3664.47,
+      "tp2": 3668.97,
+      "risk_amt": 101.4,
+      "rr_mult": 1.5,
+      "decimals": 2,
+      "trailed_to_cost": true,
+      "opened_at": "2026-12-21 09:45 IST",
+      "exit_price": 3655.48,
+      "pnl": 0.0,
+      "result": "BREAKEVEN_EXIT",
+      "closed_at": "2026-12-21 10:16 IST"
     }
   ],
   "last_prices": {
