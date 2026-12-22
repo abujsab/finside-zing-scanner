@@ -2,23 +2,7 @@
   "balance": 11396.49,
   "paused": false,
   "last_update_id": 604215597,
-  "open_trades": [
-    {
-      "symbol": "GBP/USD",
-      "direction": "SELL",
-      "strategy": "Supertrend + Prime Scalper",
-      "session": "London Session \ud83c\uddec\ud83c\udde7",
-      "entry": 1.27583,
-      "sl": 1.27683,
-      "tp1": 1.27483,
-      "tp2": 1.27433,
-      "risk_amt": 98.38,
-      "rr_mult": 1.5,
-      "decimals": 5,
-      "trailed_to_cost": false,
-      "opened_at": "2026-12-22 12:00 IST"
-    }
-  ],
+  "open_trades": [],
   "closed_trades": [
     {
       "pair": "EUR/USD",
@@ -1515,6 +1499,25 @@
       "pnl": -99.37,
       "result": "SL_HIT",
       "closed_at": "2026-12-21 14:41 IST"
+    },
+    {
+      "symbol": "GBP/USD",
+      "direction": "SELL",
+      "strategy": "Supertrend + Prime Scalper",
+      "session": "London Session \ud83c\uddec\ud83c\udde7",
+      "entry": 1.27583,
+      "sl": 1.27583,
+      "tp1": 1.27483,
+      "tp2": 1.27433,
+      "risk_amt": 98.38,
+      "rr_mult": 1.5,
+      "decimals": 5,
+      "trailed_to_cost": true,
+      "opened_at": "2026-12-22 12:00 IST",
+      "exit_price": 1.27583,
+      "pnl": 0.0,
+      "result": "BREAKEVEN_EXIT",
+      "closed_at": "2026-12-22 12:21 IST"
     }
   ],
   "last_prices": {
