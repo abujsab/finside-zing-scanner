@@ -2,7 +2,38 @@
   "balance": 11396.49,
   "paused": false,
   "last_update_id": 604215597,
-  "open_trades": [],
+  "open_trades": [
+    {
+      "symbol": "EUR/USD",
+      "direction": "SELL",
+      "strategy": "Supertrend + Prime Scalper",
+      "session": "London Session \ud83c\uddec\ud83c\udde7",
+      "entry": 1.06814,
+      "sl": 1.06914,
+      "tp1": 1.06714,
+      "tp2": 1.06664,
+      "risk_amt": 96.91,
+      "rr_mult": 1.5,
+      "decimals": 5,
+      "trailed_to_cost": false,
+      "opened_at": "2026-12-23 13:20 IST"
+    },
+    {
+      "symbol": "GBP/USD",
+      "direction": "SELL",
+      "strategy": "Supertrend + Prime Scalper",
+      "session": "London Session \ud83c\uddec\ud83c\udde7",
+      "entry": 1.27659,
+      "sl": 1.27759,
+      "tp1": 1.27559,
+      "tp2": 1.27509,
+      "risk_amt": 96.91,
+      "rr_mult": 1.5,
+      "decimals": 5,
+      "trailed_to_cost": false,
+      "opened_at": "2026-12-23 13:20 IST"
+    }
+  ],
   "closed_trades": [
     {
       "pair": "EUR/USD",
@@ -1607,8 +1638,8 @@
   "last_signal_candle": {
     "USD/JPY": "2026-12-22 19:15:00",
     "XAU/USD": "2026-12-23 17:00:00",
-    "GBP/USD": "2026-12-22 17:00:00",
-    "EUR/USD": "2026-12-22 18:30:00"
+    "GBP/USD": "2026-12-23 18:30:00",
+    "EUR/USD": "2026-12-23 18:30:00"
   },
   "htf_cache": {
     "XAU/USD": {
