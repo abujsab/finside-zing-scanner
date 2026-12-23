@@ -2,7 +2,23 @@
   "balance": 11396.49,
   "paused": false,
   "last_update_id": 604215597,
-  "open_trades": [],
+  "open_trades": [
+    {
+      "symbol": "XAU/USD",
+      "direction": "SELL",
+      "strategy": "Supertrend + Prime Scalper",
+      "session": "London Session \ud83c\uddec\ud83c\udde7",
+      "entry": 3591.24,
+      "sl": 3600.02,
+      "tp1": 3582.46,
+      "tp2": 3578.07,
+      "risk_amt": 97.88,
+      "rr_mult": 1.5,
+      "decimals": 2,
+      "trailed_to_cost": false,
+      "opened_at": "2026-12-23 12:00 IST"
+    }
+  ],
   "closed_trades": [
     {
       "pair": "EUR/USD",
@@ -1587,7 +1603,7 @@
   "initial_capital": 10000.0,
   "last_signal_candle": {
     "USD/JPY": "2026-12-22 19:15:00",
-    "XAU/USD": "2026-12-22 19:30:00",
+    "XAU/USD": "2026-12-23 17:00:00",
     "GBP/USD": "2026-12-22 17:00:00",
     "EUR/USD": "2026-12-22 18:30:00"
   },
@@ -1612,7 +1628,7 @@
   "daily_sl_date": "2026-12-12",
   "daily_sl_count": 0,
   "shield_notified_date": "2026-12-11",
-  "shield_bucket_key": "2026-12-23_ASIAN",
+  "shield_bucket_key": "2026-12-23_LONDON_NY",
   "session_sl_count": 0,
   "shield_notified_bucket": "2026-12-22_LONDON_NY"
 }
