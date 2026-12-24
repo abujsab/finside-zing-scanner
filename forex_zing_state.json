@@ -17,21 +17,6 @@
       "decimals": 3,
       "trailed_to_cost": false,
       "opened_at": "2026-12-24 14:30 IST"
-    },
-    {
-      "symbol": "XAU/USD",
-      "direction": "BUY",
-      "strategy": "Supertrend + Prime Scalper",
-      "session": "London-NY Overlap \ud83d\udd25",
-      "entry": 3644.21,
-      "sl": 3636.39,
-      "tp1": 3652.03,
-      "tp2": 3655.94,
-      "risk_amt": 95.43,
-      "rr_mult": 1.5,
-      "decimals": 2,
-      "trailed_to_cost": false,
-      "opened_at": "2026-12-24 19:30 IST"
     }
   ],
   "closed_trades": [
@@ -1739,6 +1724,25 @@
       "pnl": 141.03,
       "result": "TARGET_HIT",
       "closed_at": "2026-12-24 19:26 IST"
+    },
+    {
+      "symbol": "XAU/USD",
+      "direction": "BUY",
+      "strategy": "Supertrend + Prime Scalper",
+      "session": "London-NY Overlap \ud83d\udd25",
+      "entry": 3644.21,
+      "sl": 3636.39,
+      "tp1": 3652.03,
+      "tp2": 3655.94,
+      "risk_amt": 95.43,
+      "rr_mult": 1.5,
+      "decimals": 2,
+      "trailed_to_cost": false,
+      "opened_at": "2026-12-24 19:30 IST",
+      "exit_price": 3636.39,
+      "pnl": -95.43,
+      "result": "SL_HIT",
+      "closed_at": "2026-12-24 19:51 IST"
     }
   ],
   "last_prices": {
@@ -1747,7 +1751,7 @@
     "GBP/USD": 1.29849,
     "USD/JPY": 161.34869
   },
-  "capital": 9542.76,
+  "capital": 9447.33,
   "initial_capital": 10000.0,
   "last_signal_candle": {
     "USD/JPY": "2026-12-24 19:45:00",
@@ -1777,6 +1781,6 @@
   "daily_sl_count": 0,
   "shield_notified_date": "2026-12-11",
   "shield_bucket_key": "2026-12-24_LONDON_NY",
-  "session_sl_count": 1,
+  "session_sl_count": 2,
   "shield_notified_bucket": "2026-12-23_LONDON_NY"
 }
