@@ -17,6 +17,21 @@
       "decimals": 3,
       "trailed_to_cost": false,
       "opened_at": "2026-12-24 14:30 IST"
+    },
+    {
+      "symbol": "XAU/USD",
+      "direction": "BUY",
+      "strategy": "Supertrend + Prime Scalper",
+      "session": "London Session \ud83c\uddec\ud83c\udde7",
+      "entry": 3655.61,
+      "sl": 3647.41,
+      "tp1": 3663.81,
+      "tp2": 3667.91,
+      "risk_amt": 94.97,
+      "rr_mult": 1.5,
+      "decimals": 2,
+      "trailed_to_cost": false,
+      "opened_at": "2026-12-24 15:35 IST"
     }
   ],
   "closed_trades": [
@@ -1698,7 +1713,7 @@
   "initial_capital": 10000.0,
   "last_signal_candle": {
     "USD/JPY": "2026-12-24 19:45:00",
-    "XAU/USD": "2026-12-23 17:00:00",
+    "XAU/USD": "2026-12-24 20:45:00",
     "GBP/USD": "2026-12-23 19:00:00",
     "EUR/USD": "2026-12-24 17:15:00"
   },
