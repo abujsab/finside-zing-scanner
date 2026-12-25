@@ -4,19 +4,19 @@
   "last_update_id": 604215597,
   "open_trades": [
     {
-      "symbol": "USD/JPY",
+      "symbol": "XAU/USD",
       "direction": "BUY",
       "strategy": "Supertrend + Prime Scalper",
-      "session": "Asian / Sydney Session \ud83c\udf0f",
-      "entry": 161.927,
-      "sl": 161.807,
-      "tp1": 162.047,
-      "tp2": 162.107,
+      "session": "London Session \ud83c\uddec\ud83c\udde7",
+      "entry": 3639.79,
+      "sl": 3636.79,
+      "tp1": 3642.79,
+      "tp2": 3644.29,
       "risk_amt": 93.52,
       "rr_mult": 1.5,
-      "decimals": 3,
+      "decimals": 2,
       "trailed_to_cost": false,
-      "opened_at": "2026-12-25 10:30 IST"
+      "opened_at": "2026-12-25 13:05 IST"
     }
   ],
   "closed_trades": [
@@ -1781,6 +1781,25 @@
       "pnl": 0.0,
       "result": "BREAKEVEN_EXIT",
       "closed_at": "2026-12-25 12:56 IST"
+    },
+    {
+      "symbol": "USD/JPY",
+      "direction": "BUY",
+      "strategy": "Supertrend + Prime Scalper",
+      "session": "Asian / Sydney Session \ud83c\udf0f",
+      "entry": 161.927,
+      "sl": 161.807,
+      "tp1": 162.047,
+      "tp2": 162.107,
+      "risk_amt": 93.52,
+      "rr_mult": 1.5,
+      "decimals": 3,
+      "trailed_to_cost": false,
+      "opened_at": "2026-12-25 10:30 IST",
+      "exit_price": 161.807,
+      "pnl": -93.52,
+      "result": "SL_HIT",
+      "closed_at": "2026-12-25 13:05 IST"
     }
   ],
   "last_prices": {
@@ -1789,11 +1808,11 @@
     "GBP/USD": 1.29849,
     "USD/JPY": 161.34869
   },
-  "capital": 9352.36,
+  "capital": 9258.84,
   "initial_capital": 10000.0,
   "last_signal_candle": {
     "USD/JPY": "2026-12-25 15:45:00",
-    "XAU/USD": "2026-12-25 00:30:00",
+    "XAU/USD": "2026-12-25 18:15:00",
     "GBP/USD": "2026-12-25 17:15:00",
     "EUR/USD": "2026-12-24 21:45:00"
   },
@@ -1819,6 +1838,6 @@
   "daily_sl_count": 0,
   "shield_notified_date": "2026-12-11",
   "shield_bucket_key": "2026-12-25_LONDON_NY",
-  "session_sl_count": 0,
+  "session_sl_count": 1,
   "shield_notified_bucket": "2026-12-24_LONDON_NY"
 }
