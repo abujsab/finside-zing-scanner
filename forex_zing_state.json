@@ -17,6 +17,21 @@
       "decimals": 3,
       "trailed_to_cost": false,
       "opened_at": "2026-12-25 10:30 IST"
+    },
+    {
+      "symbol": "GBP/USD",
+      "direction": "BUY",
+      "strategy": "1H Trend + 15M EMA Cross",
+      "session": "London Session \ud83c\uddec\ud83c\udde7",
+      "entry": 1.27829,
+      "sl": 1.27697,
+      "tp1": 1.27961,
+      "tp2": 1.28027,
+      "risk_amt": 93.52,
+      "rr_mult": 1.5,
+      "decimals": 5,
+      "trailed_to_cost": false,
+      "opened_at": "2026-12-25 12:05 IST"
     }
   ],
   "closed_trades": [
@@ -1775,7 +1790,7 @@
   "last_signal_candle": {
     "USD/JPY": "2026-12-25 15:45:00",
     "XAU/USD": "2026-12-25 00:30:00",
-    "GBP/USD": "2026-12-23 19:00:00",
+    "GBP/USD": "2026-12-25 17:15:00",
     "EUR/USD": "2026-12-24 21:45:00"
   },
   "htf_cache": {
