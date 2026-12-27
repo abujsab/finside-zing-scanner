@@ -2,23 +2,7 @@
   "balance": 11396.49,
   "paused": false,
   "last_update_id": 604215597,
-  "open_trades": [
-    {
-      "symbol": "XAU/USD",
-      "direction": "BUY",
-      "strategy": "Supertrend + Prime Scalper",
-      "session": "London Session \ud83c\uddec\ud83c\udde7",
-      "entry": 3639.79,
-      "sl": 3636.79,
-      "tp1": 3642.79,
-      "tp2": 3644.29,
-      "risk_amt": 93.52,
-      "rr_mult": 1.5,
-      "decimals": 2,
-      "trailed_to_cost": false,
-      "opened_at": "2026-12-25 13:05 IST"
-    }
-  ],
+  "open_trades": [],
   "closed_trades": [
     {
       "pair": "EUR/USD",
@@ -1819,6 +1803,25 @@
       "pnl": -92.59,
       "result": "SL_HIT",
       "closed_at": "2026-12-25 13:26 IST"
+    },
+    {
+      "symbol": "XAU/USD",
+      "direction": "BUY",
+      "strategy": "Supertrend + Prime Scalper",
+      "session": "London Session \ud83c\uddec\ud83c\udde7",
+      "entry": 3639.79,
+      "sl": 3636.79,
+      "tp1": 3642.79,
+      "tp2": 3644.29,
+      "risk_amt": 93.52,
+      "rr_mult": 1.5,
+      "decimals": 2,
+      "trailed_to_cost": false,
+      "opened_at": "2026-12-25 13:05 IST",
+      "exit_price": 3636.79,
+      "pnl": -93.52,
+      "result": "SL_HIT",
+      "closed_at": "2026-12-28 02:31 IST"
     }
   ],
   "last_prices": {
@@ -1827,7 +1830,7 @@
     "GBP/USD": 1.29849,
     "USD/JPY": 161.34869
   },
-  "capital": 9166.25,
+  "capital": 9072.73,
   "initial_capital": 10000.0,
   "last_signal_candle": {
     "USD/JPY": "2026-12-25 15:45:00",
@@ -1837,26 +1840,26 @@
   },
   "htf_cache": {
     "XAU/USD": {
-      "trend": "BULL",
-      "updated_at": 1798228858.319407
+      "trend": "BEAR",
+      "updated_at": 1798405253.6680598
     },
     "EUR/USD": {
-      "trend": "BULL",
-      "updated_at": 1798228874.617458
+      "trend": "BEAR",
+      "updated_at": 1798405269.9391952
     },
     "GBP/USD": {
-      "trend": "BULL",
-      "updated_at": 1798228890.8659794
+      "trend": "BEAR",
+      "updated_at": 1798405286.2067015
     },
     "USD/JPY": {
-      "trend": "BULL",
-      "updated_at": 1798228907.117079
+      "trend": "BEAR",
+      "updated_at": 1798405302.4669232
     }
   },
   "daily_sl_date": "2026-12-12",
   "daily_sl_count": 0,
   "shield_notified_date": "2026-12-11",
   "shield_bucket_key": "2026-12-27_LONDON_NY",
-  "session_sl_count": 0,
+  "session_sl_count": 1,
   "shield_notified_bucket": "2026-12-25_LONDON_NY"
 }
