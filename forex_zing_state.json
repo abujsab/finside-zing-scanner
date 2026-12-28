@@ -2,23 +2,7 @@
   "balance": 11396.49,
   "paused": false,
   "last_update_id": 604215597,
-  "open_trades": [
-    {
-      "symbol": "USD/JPY",
-      "direction": "SELL",
-      "strategy": "Supertrend + Prime Scalper",
-      "session": "New York Session \ud83c\uddfa\ud83c\uddf8",
-      "entry": 161.92,
-      "sl": 162.129,
-      "tp1": 161.711,
-      "tp2": 161.606,
-      "risk_amt": 90.73,
-      "rr_mult": 1.5,
-      "decimals": 3,
-      "trailed_to_cost": false,
-      "opened_at": "2026-12-28 03:00 IST"
-    }
-  ],
+  "open_trades": [],
   "closed_trades": [
     {
       "pair": "EUR/USD",
@@ -1838,6 +1822,25 @@
       "pnl": -93.52,
       "result": "SL_HIT",
       "closed_at": "2026-12-28 02:31 IST"
+    },
+    {
+      "symbol": "USD/JPY",
+      "direction": "SELL",
+      "strategy": "Supertrend + Prime Scalper",
+      "session": "New York Session \ud83c\uddfa\ud83c\uddf8",
+      "entry": 161.92,
+      "sl": 162.129,
+      "tp1": 161.711,
+      "tp2": 161.606,
+      "risk_amt": 90.73,
+      "rr_mult": 1.5,
+      "decimals": 3,
+      "trailed_to_cost": false,
+      "opened_at": "2026-12-28 03:00 IST",
+      "exit_price": 162.129,
+      "pnl": -90.73,
+      "result": "SL_HIT",
+      "closed_at": "2026-12-28 07:16 IST"
     }
   ],
   "last_prices": {
@@ -1846,7 +1849,7 @@
     "GBP/USD": 1.29849,
     "USD/JPY": 161.34869
   },
-  "capital": 9072.73,
+  "capital": 8982.0,
   "initial_capital": 10000.0,
   "last_signal_candle": {
     "USD/JPY": "2026-12-28 08:00:00",
@@ -1876,6 +1879,6 @@
   "daily_sl_count": 0,
   "shield_notified_date": "2026-12-11",
   "shield_bucket_key": "2026-12-28_ASIAN",
-  "session_sl_count": 0,
+  "session_sl_count": 1,
   "shield_notified_bucket": "2026-12-25_LONDON_NY"
 }
