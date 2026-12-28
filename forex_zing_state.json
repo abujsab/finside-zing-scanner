@@ -9,13 +9,13 @@
       "strategy": "Supertrend + Prime Scalper",
       "session": "Asian / Sydney Session \ud83c\udf0f",
       "entry": 3608.14,
-      "sl": 3619.97,
+      "sl": 3608.14,
       "tp1": 3596.31,
       "tp2": 3590.39,
       "risk_amt": 89.82,
       "rr_mult": 1.5,
       "decimals": 2,
-      "trailed_to_cost": false,
+      "trailed_to_cost": true,
       "opened_at": "2026-12-28 11:15 IST"
     }
   ],
