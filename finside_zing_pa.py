@@ -20,7 +20,7 @@ TELEGRAM_BOT_TOKEN = os.environ.get("FNO_TELEGRAM_TOKEN", "").strip()
 TELEGRAM_CHAT_ID = os.environ.get("TELEGRAM_CHAT_ID", "").strip()
 BROKER_CHANNEL_ID = os.environ.get("BROKER_CHANNEL_ID", "").strip()
 
-# ================= 2. INSTITUTIONAL v3.3 PARAMETERS =================
+# ================= 2. INSTITUTIONAL v3.4 PARAMETERS =================
 IST = pytz.timezone('Asia/Kolkata')
 
 WATCHLIST = [
@@ -41,6 +41,7 @@ AFTERNOON_PROFIT_LOCK_SL = 1
 MAX_ON_DEMAND_BROKER_FNO = 2     # Separate daily quota for /angel F&O calls
 MAX_DAILY_EQUITY_SL = 3
 ZING_COOLDOWN_MINS = 15          # 15-min cooldown per index after SL
+ADX_MIN_THRESHOLD = 20.0         # v3.4: Lowered from 24 to 20, NO upper exhaustion cap
 
 # =====================================================================
 
@@ -60,6 +61,8 @@ def load_daily_state():
             with open(fname, "r", encoding="utf-8") as f:
                 data = json.load(f)
                 data["sent_alerts"] = set(data.get("sent_alerts", []))
+                data.setdefault("orb_levels", {})
+                data.setdefault("orb_taken", {})
                 return data
         except Exception as e:
             print("State Load Error:", e)
@@ -68,6 +71,8 @@ def load_daily_state():
         "last_update_id": 0,
         "sent_alerts": set(),
         "index_cooldowns": {},
+        "orb_levels": {},
+        "orb_taken": {},
         "fno_wallet": {
             "capital": FNO_START_CAPITAL,
             "closed_pnl": 0.0,
@@ -149,7 +154,6 @@ def can_zing_take_new_fno_trade(state, now_ist=None):
             return False, f"Morning SL Shield ({sl_total}/{MORNING_MAX_FNO_SL}) — Afternoon slot opens at 12:30 PM"
         return True, "Morning Session Active"
     else:
-        # Afternoon session (12:30 PM - 3:00 PM)
         if morn_pnl >= PROFIT_LOCK_THRESHOLD and aft_sl >= AFTERNOON_PROFIT_LOCK_SL:
             return False, f"Profit-Lock Shield Active (Morning +₹{morn_pnl:,.0f} protected | {aft_sl}/{AFTERNOON_PROFIT_LOCK_SL} Afternoon SL used)"
         if sl_total >= AFTERNOON_MAX_TOTAL_SL:
@@ -336,7 +340,92 @@ def get_15m_trend(smart_api, exchange, token):
     trend = "BULLISH" if last["st_dir"] == 1 else "BEARISH"
     return trend, round(float(last["adx"]), 1)
 
-# ================= 5. PURE ZING v3.3 STRATEGY ENGINE =================
+def get_or_update_orb_levels(df10, item, state):
+    """Captures 9:15 AM - 9:45 AM Opening Range High/Low from today's first three 10m candles."""
+    idx_name = item["name"]
+    if idx_name in state.get("orb_levels", {}):
+        return state["orb_levels"][idx_name]
+
+    today_str = get_today_str()
+    today_df = df10[df10["timestamp"].astype(str).str.startswith(today_str)].copy()
+    if today_df.empty:
+        return None
+
+    # First three 10-min candles cover 09:15, 09:25, 09:35 -> range completes at 09:45 AM
+    orb_df = today_df[today_df["timestamp"].astype(str).str[11:16].isin(["09:15", "09:25", "09:35"])]
+    if len(orb_df) >= 3:
+        orb_high = round(float(orb_df["high"].max()), 2)
+        orb_low = round(float(orb_df["low"].min()), 2)
+        state.setdefault("orb_levels", {})[idx_name] = {"high": orb_high, "low": orb_low}
+        save_daily_state(state)
+        return state["orb_levels"][idx_name]
+    return None
+
+# ================= 5. PURE ZING v3.4 STRATEGY ENGINE (ORB + HYBRID TREND) =================
+def execute_zing_entry(smart_api, item, state, chosen_dir, matched, spot, adx10, trend_15m, candle_hhmm, entry_tag="10m Entry"):
+    now_ist = get_ist_now()
+    fno = state["fno_wallet"]
+
+    atm_strike = round(spot / item["strike_step"]) * item["strike_step"]
+    opt_symbol, opt_token = find_option_contract(item["opt_prefix"], atm_strike, chosen_dir)
+    if not opt_symbol or not opt_token:
+        return False
+
+    time.sleep(0.3)
+    entry_prem = get_ltp(smart_api, "NFO", opt_symbol, opt_token)
+    if not entry_prem or entry_prem <= 10:
+        return False
+
+    lot_size = item["lot_size"]
+    target_prem = round(entry_prem * 1.20, 1)
+    max_sl_pts = FNO_MAX_SL_RUPEES / lot_size
+    raw_sl_pts = entry_prem * 0.12
+    sl_pts = min(max_sl_pts, raw_sl_pts)
+    sl_prem = round(entry_prem - sl_pts, 1)
+
+    step1_trig = round(entry_prem * 1.08, 1)
+    step2_lock = round(entry_prem * 1.06, 1)
+    step3_lock = round(entry_prem * 1.12, 1)
+
+    session_tag = "Afternoon" if is_afternoon_session(now_ist) else "Morning"
+    trade_obj = {
+        "source": "ZING v3.4",
+        "is_zing": True,
+        "session": session_tag,
+        "index": item["name"],
+        "symbol": opt_symbol,
+        "token": opt_token,
+        "exchange": "NFO",
+        "lot_size": lot_size,
+        "entry": entry_prem,
+        "target": target_prem,
+        "sl": sl_prem,
+        "initial_sl": sl_prem,
+        "trail_stage": 0,
+        "strategy": " + ".join(matched),
+        "entry_time": now_ist.strftime("%H:%M")
+    }
+    fno["open_trades"].append(trade_obj)
+    fno["signals_count"] += 1
+    save_daily_state(state)
+
+    icon = "🟢" if chosen_dir == "CE" else "🔴"
+    msg = (
+        f"{icon} <b>ZING INSTITUTIONAL v3.4 ({session_tag} {entry_tag})</b>\n"
+        f"⚡ <b>STRATEGY:</b> {' + '.join(matched)}\n"
+        f"━━━━━━━━━━━━━━━━━━━━\n"
+        f"📊 <b>Index:</b> {item['name']} (Spot: {spot})\n"
+        f"🧭 <b>15m Trend:</b> {trend_15m} | <b>10m ADX:</b> {adx10}\n"
+        f"⚡ <b>Buy Option:</b> <code>{opt_symbol}</code> (1 Lot = {lot_size})\n"
+        f"💰 <b>Entry Premium:</b> ₹{entry_prem}\n"
+        f"🎯 <b>Target (+20%):</b> ₹{target_prem}\n"
+        f"🛑 <b>Protected SL (₹{int(FNO_MAX_SL_RUPEES)} Cap):</b> ₹{sl_prem}\n"
+        f"🔒 <b>3-Step Ladder:</b> +8% Cost (₹{step1_trig}) → +12% locks +6% (₹{step2_lock}) → +16% locks +12% (₹{step3_lock})\n"
+        f"⏰ <b>Candle Time:</b> {candle_hhmm}"
+    )
+    send_telegram(msg)
+    return True
+
 def evaluate_zing_signals(smart_api, item, state):
     now_ist = get_ist_now()
     if now_ist.hour < 9 or (now_ist.hour == 9 and now_ist.minute < 30) or now_ist.hour >= 15:
@@ -347,7 +436,6 @@ def evaluate_zing_signals(smart_api, item, state):
         return
 
     fno = state["fno_wallet"]
-    # Check if ZING already has an open trade on this index
     if any(t["index"] == item["name"] and t.get("is_zing", True) for t in fno["open_trades"]):
         return
 
@@ -372,53 +460,78 @@ def evaluate_zing_signals(smart_api, item, state):
     if alert_key in state["sent_alerts"]:
         return
 
-    candle_range = curr["high"] - curr["low"]
-    if curr["atr14"] > 0 and candle_range > (2.2 * curr["atr14"]):
-        return
-
-    time.sleep(0.4)
-    trend_15m, _ = get_15m_trend(smart_api, item["exchange"], item["token"])
-    if trend_15m == "NEUTRAL":
-        return
-
     spot = float(curr["close"])
     adx10 = round(float(curr["adx"]), 1)
+    candle_hhmm = str(curr["timestamp"])[11:16]
 
-    # Anti-Exhaustion Guard: Ignore late exhausted trends (ADX > 42)
-    if adx10 > 42.0:
+    # --- A. OPENING RANGE BREAKOUT (ORB: 9:15–9:45 AM High/Low) ---
+    orb = get_or_update_orb_levels(df10, item, state)
+    after_orb_time = (now_ist.hour > 9) or (now_ist.hour == 9 and now_ist.minute >= 45)
+    if orb and after_orb_time and not state.get("orb_taken", {}).get(item["name"], False):
+        if spot > orb["high"] and curr["close"] > curr["ema_9"]:
+            time.sleep(0.3)
+            trend_15m, _ = get_15m_trend(smart_api, item["exchange"], item["token"])
+            state["sent_alerts"].add(alert_key)
+            state.setdefault("orb_taken", {})[item["name"]] = True
+            save_daily_state(state)
+            execute_zing_entry(
+                smart_api, item, state, "CE",
+                [f"ORB Breakout (>{orb['high']})"],
+                spot, adx10, trend_15m, candle_hhmm, entry_tag="ORB"
+            )
+            return
+        elif spot < orb["low"] and curr["close"] < curr["ema_9"]:
+            time.sleep(0.3)
+            trend_15m, _ = get_15m_trend(smart_api, item["exchange"], item["token"])
+            state["sent_alerts"].add(alert_key)
+            state.setdefault("orb_taken", {})[item["name"]] = True
+            save_daily_state(state)
+            execute_zing_entry(
+                smart_api, item, state, "PE",
+                [f"ORB Breakdown (<{orb['low']})"],
+                spot, adx10, trend_15m, candle_hhmm, entry_tag="ORB"
+            )
+            return
+
+    # --- B. HYBRID TREND SIGNALS (ADX > 20, NO Upper Cap) ---
+    candle_range = curr["high"] - curr["low"]
+    if curr["atr14"] > 0 and candle_range > (2.5 * curr["atr14"]):
+        return
+
+    time.sleep(0.35)
+    trend_15m, _ = get_15m_trend(smart_api, item["exchange"], item["token"])
+    if trend_15m == "NEUTRAL":
         return
 
     ce_strats = []
     pe_strats = []
 
-    if adx10 > 22:
+    if adx10 >= ADX_MIN_THRESHOLD:
         if curr["st_dir"] == 1 and prev["st_dir"] == -1 and spot > curr["ema_9"] and trend_15m == "BULLISH":
             ce_strats.append("Booming Bulls Supertrend")
         elif curr["st_dir"] == -1 and prev["st_dir"] == 1 and spot < curr["ema_9"] and trend_15m == "BEARISH":
             pe_strats.append("Booming Bulls Supertrend")
 
-    if adx10 > 22:
         if curr["ema_5"] > curr["ema_9"] and prev["ema_5"] <= prev["ema_9"] and trend_15m == "BULLISH":
             ce_strats.append("Prime Scalper EMA")
         elif curr["ema_5"] < curr["ema_9"] and prev["ema_5"] >= prev["ema_9"] and trend_15m == "BEARISH":
             pe_strats.append("Prime Scalper EMA")
 
-    if prev["low"] <= prev["bb_lower"] and curr["close"] > prev["bb_lower"] and curr["rsi"] < 35 and trend_15m == "BULLISH":
-        ce_strats.append("Mean Reversion Bollinger")
-    elif prev["high"] >= prev["bb_upper"] and curr["close"] < prev["bb_upper"] and curr["rsi"] > 65 and trend_15m == "BEARISH":
-        pe_strats.append("Mean Reversion Bollinger")
-
-    if adx10 > 22:
         if curr["ema_9"] > curr["ema_21"] and prev["ema_9"] <= prev["ema_21"] and trend_15m == "BULLISH":
             ce_strats.append("EMA Cross (9/21)")
         elif curr["ema_9"] < curr["ema_21"] and prev["ema_9"] >= prev["ema_21"] and trend_15m == "BEARISH":
             pe_strats.append("EMA Cross (9/21)")
 
-    if adx10 > 22 and (prev["high"] < mother["high"]) and (prev["low"] > mother["low"]):
-        if curr["close"] > mother["high"] and trend_15m == "BULLISH":
-            ce_strats.append("Inside Candle Breakout")
-        elif curr["close"] < mother["low"] and trend_15m == "BEARISH":
-            pe_strats.append("Inside Candle Breakout")
+        if (prev["high"] < mother["high"]) and (prev["low"] > mother["low"]):
+            if curr["close"] > mother["high"] and trend_15m == "BULLISH":
+                ce_strats.append("Inside Candle Breakout")
+            elif curr["close"] < mother["low"] and trend_15m == "BEARISH":
+                pe_strats.append("Inside Candle Breakout")
+
+    if prev["low"] <= prev["bb_lower"] and curr["close"] > prev["bb_lower"] and curr["rsi"] < 35 and trend_15m == "BULLISH":
+        ce_strats.append("Mean Reversion Bollinger")
+    elif prev["high"] >= prev["bb_upper"] and curr["close"] < prev["bb_upper"] and curr["rsi"] > 65 and trend_15m == "BEARISH":
+        pe_strats.append("Mean Reversion Bollinger")
 
     chosen_dir = None
     matched = []
@@ -432,73 +545,8 @@ def evaluate_zing_signals(smart_api, item, state):
     if not chosen_dir:
         return
 
-    # Early Trend Gate: >= 2/5 Confluence OR (15m Trend Aligned + Strong Momentum 24 < ADX <= 42)
-    confluence_count = len(matched)
-    if confluence_count < 2 and not (24.0 < adx10 <= 42.0):
-        return
-
     state["sent_alerts"].add(alert_key)
-
-    atm_strike = round(spot / item["strike_step"]) * item["strike_step"]
-    opt_symbol, opt_token = find_option_contract(item["opt_prefix"], atm_strike, chosen_dir)
-    if not opt_symbol or not opt_token:
-        return
-
-    time.sleep(0.3)
-    entry_prem = get_ltp(smart_api, "NFO", opt_symbol, opt_token)
-    if not entry_prem or entry_prem <= 10:
-        return
-
-    lot_size = item["lot_size"]
-    target_prem = round(entry_prem * 1.20, 1)
-    max_sl_pts = FNO_MAX_SL_RUPEES / lot_size
-    raw_sl_pts = entry_prem * 0.12
-    sl_pts = min(max_sl_pts, raw_sl_pts)
-    sl_prem = round(entry_prem - sl_pts, 1)
-
-    step1_trig = round(entry_prem * 1.08, 1)
-    step2_lock = round(entry_prem * 1.06, 1)
-    step3_lock = round(entry_prem * 1.12, 1)
-
-    session_tag = "Afternoon" if is_afternoon_session(now_ist) else "Morning"
-    trade_obj = {
-        "source": "ZING v3.3",
-        "is_zing": True,
-        "session": session_tag,
-        "index": item["name"],
-        "symbol": opt_symbol,
-        "token": opt_token,
-        "exchange": "NFO",
-        "lot_size": lot_size,
-        "entry": entry_prem,
-        "target": target_prem,
-        "sl": sl_prem,
-        "initial_sl": sl_prem,
-        "trail_stage": 0,
-        "strategy": " + ".join(matched),
-        "entry_time": now_ist.strftime("%H:%M")
-    }
-    fno["open_trades"].append(trade_obj)
-    fno["signals_count"] += 1
-    save_daily_state(state)
-
-    icon = "🟢" if chosen_dir == "CE" else "🔴"
-    candle_hhmm = str(curr["timestamp"])[11:16]
-    msg = (
-        f"{icon} <b>ZING INSTITUTIONAL v3.3 ({session_tag} 10m Entry)</b>\n"
-        f"⚡ <b>TREND SIGNAL ({confluence_count}/5)</b>\n"
-        f"━━━━━━━━━━━━━━━━━━━━\n"
-        f"📌 <b>Strategy:</b> {' + '.join(matched)}\n"
-        f"📊 <b>Index:</b> {item['name']} (Spot: {spot})\n"
-        f"🧭 <b>15m Trend:</b> {trend_15m} {'🟢' if trend_15m=='BULLISH' else '🔴'} | <b>10m ADX:</b> {adx10}\n"
-        f"⚡ <b>Buy Option:</b> <code>{opt_symbol}</code> (1 Lot = {lot_size})\n"
-        f"💰 <b>Entry Premium:</b> ₹{entry_prem}\n"
-        f"🎯 <b>Target (+20%):</b> ₹{target_prem}\n"
-        f"🛑 <b>Protected SL (₹{int(FNO_MAX_SL_RUPEES)} Cap):</b> ₹{sl_prem}\n"
-        f"🔒 <b>3-Step Ladder:</b> +8% Cost (₹{step1_trig}) → +12% locks +6% (₹{step2_lock}) → +16% locks +12% (₹{step3_lock})\n"
-        f"⏰ <b>Time:</b> {candle_hhmm}"
-    )
-    send_telegram(msg)
+    execute_zing_entry(smart_api, item, state, chosen_dir, matched, spot, adx10, trend_15m, candle_hhmm, entry_tag="10m Entry")
 
 # ================= 6. ON-DEMAND BROKER PARSER (/angel COMMAND ONLY) =================
 def parse_broker_message(raw_text):
@@ -509,7 +557,6 @@ def parse_broker_message(raw_text):
     if re.search(r"\bSELL\b", text, re.IGNORECASE) and not re.search(r"\bBUY\b", text, re.IGNORECASE):
         return {"status": "SELL_IGNORED", "broker": broker_name}
 
-    # Pattern A: Alice Blue Option Format
     if is_alice:
         opt_alice = re.search(
             r"Strike Price Name\s*[-:]\s*(NIFTY|BANKNIFTY|FINNIFTY)\s*(\d+)\s*(CE|PE)(?:\s+(\d+(?:st|nd|rd|th)?\s+[A-Za-z]+(?:\s+\d{4})?))?",
@@ -534,7 +581,6 @@ def parse_broker_message(raw_text):
                 "sl": float(sl_m.group(1))
             }
 
-        # Pattern B: Alice Blue Equity Stock Format
         if re.search(r"\bBUY\b", text, re.IGNORECASE):
             sym_m = re.search(r"Strike Price Name\s*[-:]\s*([A-Z0-9&-]+)", text, re.IGNORECASE)
             if sym_m and ent_m and tgt_m and sl_m:
@@ -553,7 +599,6 @@ def parse_broker_message(raw_text):
     if not re.search(r"\bBUY\b", text, re.IGNORECASE):
         return {"status": "NO_BUY"}
 
-    # Pattern C: Angel One Option Format
     opt_m = re.search(
         r"Buy:\s*(NIFTY|BANKNIFTY|FINNIFTY)\s*\((\d+\s+[A-Za-z]+\s+\d+)\s+(CE|PE)\s+([\d.]+)\)",
         text,
@@ -578,7 +623,6 @@ def parse_broker_message(raw_text):
             "target": float(tgt_m.group(1))
         }
 
-    # Pattern D: Angel One Equity Stock Format
     eq_m = re.search(r"Buy:\s*([A-Z0-9&-]+)\s+Recommended Price:", text, re.IGNORECASE)
     if eq_m and rec_m and sl_m and tgt_m:
         entry_val = float(rec_m.group(2)) if rec_m.group(2) else float(rec_m.group(1))
@@ -613,7 +657,6 @@ def handle_on_demand_broker_call(smart_api, raw_text, state):
         send_telegram(f"⏰ <b>{parsed['broker']} Call Ignored:</b> Outside 9:15 AM – 3:00 PM market window.")
         return
 
-    # On-Demand Option Call (Separate Quota — Does NOT touch ZING SL Quota)
     if parsed["is_option"]:
         fno = state["fno_wallet"]
         if fno.get("broker_calls_taken", 0) >= MAX_ON_DEMAND_BROKER_FNO:
@@ -633,10 +676,7 @@ def handle_on_demand_broker_call(smart_api, raw_text, state):
             return
 
         opt_symbol, opt_token = find_option_contract(
-            idx_code,
-            parsed["strike"],
-            parsed["opt_type"],
-            expiry_hint=parsed.get("expiry_hint")
+            idx_code, parsed["strike"], parsed["opt_type"], expiry_hint=parsed.get("expiry_hint")
         )
         if not opt_symbol:
             send_telegram(f"⚠️ <b>{parsed['broker']} Option Contract Not Found:</b> {idx_code} {int(parsed['strike'])} {parsed['opt_type']}")
@@ -655,14 +695,17 @@ def handle_on_demand_broker_call(smart_api, raw_text, state):
             send_telegram(f"🚫 <b>{parsed['broker']} Call Rejected:</b> <code>{opt_symbol}</code> live ₹{ltp} is outside SL ₹{parsed['sl']} – Target ₹{parsed['target']}.")
             return
 
-        # Check 15m Trend Alignment before accepting on-demand call
+        # v3.4 Guard: Prevent accepting calls when 15m candle API returns NEUTRAL / ADX 0.0
         idx_token_map = {"NIFTY": "99926000", "BANKNIFTY": "99926009", "FINNIFTY": "99926037"}
         idx_tok = idx_token_map.get(idx_code)
         trend_note = ""
         if idx_tok:
             t15, adx15 = get_15m_trend(smart_api, "NSE", idx_tok)
+            if t15 == "NEUTRAL" or adx15 == 0.0:
+                send_telegram(f"⚠️ <b>{parsed['broker']} Trend Check Skipped (API Delay):</b> 15m candle data unavailable (NEUTRAL / ADX 0.0). Please resend <code>/angel</code> in 10 seconds.")
+                return
             expected_t = "BULLISH" if parsed["opt_type"] == "CE" else "BEARISH"
-            if t15 != "NEUTRAL" and t15 != expected_t:
+            if t15 != expected_t:
                 send_telegram(f"🚫 <b>{parsed['broker']} Call Rejected by 15m Trend!</b>\n<code>{opt_symbol}</code> wants {expected_t}, but {idx_code} 15m Trend is {t15} (ADX: {adx15}).")
                 return
             trend_note = f"\n🧭 <b>15m Trend Confirmed:</b> {t15} (ADX: {adx15})"
@@ -717,6 +760,9 @@ def handle_on_demand_broker_call(smart_api, raw_text, state):
         return
 
     trend_15m, adx15 = get_15m_trend(smart_api, "NSE", eq_token)
+    if trend_15m == "NEUTRAL" or adx15 == 0.0:
+        send_telegram(f"⚠️ <b>{parsed['broker']} Equity Trend Check Skipped (API Delay):</b> Please resend in 10 seconds.")
+        return
     if trend_15m == "BEARISH":
         send_telegram(f"🚫 <b>{parsed['broker']} Equity Call Rejected by ZING Filter!</b>\n{sym} 15m Trend is BEARISH 🔴 (ADX: {adx15})")
         return
@@ -901,7 +947,7 @@ def monitor_open_positions(smart_api, state):
     if state_changed:
         save_daily_state(state)
 
-# ================= 8. TELEGRAM COMMANDS LISTENER (CHANNEL WATCHLIST ONLY) =================
+# ================= 8. TELEGRAM COMMANDS LISTENER =================
 def process_telegram_updates(smart_api, state):
     url = f"https://api.telegram.org/bot{TELEGRAM_BOT_TOKEN}/getUpdates"
     params = {"offset": state["last_update_id"] + 1, "timeout": 2}
@@ -917,7 +963,6 @@ def process_telegram_updates(smart_api, state):
         state["last_update_id"] = upd["update_id"]
         save_daily_state(state)
 
-        # Channel posts are intentionally NOT auto-executed (Watchlist Archive Only)
         if upd.get("channel_post"):
             continue
 
@@ -932,7 +977,6 @@ def process_telegram_updates(smart_api, state):
         if not text:
             continue
 
-        # On-Demand Broker Call Check via /angel command
         if text.lower().startswith("/angel"):
             handle_on_demand_broker_call(smart_api, text, state)
             continue
@@ -942,22 +986,24 @@ def process_telegram_updates(smart_api, state):
         if cmd == "/status":
             now_ist = get_ist_now()
             allowed, shield_note = can_zing_take_new_fno_trade(state, now_ist)
-            lines = ["📊 <b>LIVE MARKET STATUS (v3.3 Pure ZING + On-Demand)</b>", "━━━━━━━━━━━━━━━━━━━━"]
+            lines = ["📊 <b>LIVE MARKET STATUS (v3.4 ORB + Hybrid Trend)</b>", "━━━━━━━━━━━━━━━━━━━━"]
             for idx, item in enumerate(WATCHLIST):
                 if idx > 0:
                     time.sleep(0.7)
                 df10 = get_candles(smart_api, item["exchange"], item["token"], interval="TEN_MINUTE", days=5)
                 time.sleep(0.5)
                 trend_15m, _ = get_15m_trend(smart_api, item["exchange"], item["token"])
+                orb = state.get("orb_levels", {}).get(item["name"])
+                orb_txt = f" | ORB: {orb['low']}–{orb['high']}" if orb else " | ORB: Pending 9:45"
                 if df10 is not None and len(df10) > 25:
                     df10 = add_indicators(df10)
                     last = df10.iloc[-2]
                     spot = round(float(last["close"]), 2)
                     adx10 = round(float(last["adx"]), 1)
                     t_icon = "🟢" if trend_15m == "BULLISH" else "🔴"
-                    lines.append(f"🔹 <b>{item['name']}</b> (Lot: {item['lot_size']}): {spot}\n   15m Trend: {trend_15m} {t_icon} | 10m ADX: {adx10}")
+                    lines.append(f"🔹 <b>{item['name']}</b> (Lot: {item['lot_size']}): {spot}\n   15m Trend: {trend_15m} {t_icon} | 10m ADX: {adx10}{orb_txt}")
             lines.append(f"\n🛡️ <b>Shield Status:</b> {shield_note}")
-            lines.append(f"📲 <b>Broker Calls:</b> Watchlist Only (Send <code>/angel &lt;call&gt;</code> anytime to check & take)")
+            lines.append(f"📲 <b>Broker Calls:</b> Watchlist Only (Send <code>/angel &lt;call&gt;</code> anytime)")
             send_telegram("\n".join(lines))
 
         elif cmd == "/virtual":
@@ -1005,7 +1051,7 @@ def process_telegram_updates(smart_api, state):
             eq_w = state["equity_wallet"]
             comb = round(fno["closed_pnl"] + eq_w["closed_pnl"], 2)
             send_telegram(
-                f"🏆 <b>TODAY'S COMBINED PERFORMANCE (v3.3)</b>\n"
+                f"🏆 <b>TODAY'S COMBINED PERFORMANCE (v3.4)</b>\n"
                 f"━━━━━━━━━━━━━━━━━━━━\n"
                 f"💼 <b>F&O Wallet P&L:</b> {'+' if fno['closed_pnl']>=0 else ''}₹{fno['closed_pnl']:,.2f}\n"
                 f"   (ZING Signals: {fno['signals_count']} | On-Demand Broker: {fno.get('broker_calls_taken', 0)}/{MAX_ON_DEMAND_BROKER_FNO})\n"
@@ -1083,7 +1129,7 @@ def generate_eod_report(smart_api, state):
 
     comb_pnl = round(fno["closed_pnl"] + eq_w["closed_pnl"], 2)
     summary_msg = (
-        f"📊 <b>FINSIDE ZING v3.3 - DUAL-WALLET EOD REPORT</b>\n"
+        f"📊 <b>FINSIDE ZING v3.4 - DUAL-WALLET EOD REPORT</b>\n"
         f"━━━━━━━━━━━━━━━━━━━━\n"
         f"💼 <b>F&O Wallet (₹1L):</b> {'+' if fno['closed_pnl']>=0 else ''}₹{fno['closed_pnl']:,.2f} (Balance: ₹{fno['capital']:,.2f})\n"
         f"- ZING Signals: {fno['signals_count']} | On-Demand Broker: {fno.get('broker_calls_taken', 0)}\n"
@@ -1096,7 +1142,7 @@ def generate_eod_report(smart_api, state):
     )
     send_telegram(summary_msg)
 
-    excel_name = f"FINSIDE_ZING_v3.3_{get_today_str()}.xlsx"
+    excel_name = f"FINSIDE_ZING_v3.4_{get_today_str()}.xlsx"
     try:
         with pd.ExcelWriter(excel_name, engine="openpyxl") as writer:
             df_sum = pd.DataFrame([
@@ -1113,7 +1159,7 @@ def generate_eod_report(smart_api, state):
             df_eq.to_excel(writer, sheet_name="Equity_Calls", index=False)
 
         caption = (
-            f"📥 FINSIDE ZING v3.3 EOD Final Excel Report ({get_today_str()})\n"
+            f"📥 FINSIDE ZING v3.4 EOD Final Excel Report ({get_today_str()})\n"
             f"💼 F&O P&L: ₹{fno['closed_pnl']:,.2f} | 📈 Equity P&L: ₹{eq_w['closed_pnl']:,.2f}"
         )
         send_telegram_document(excel_name, caption=caption)
@@ -1136,10 +1182,10 @@ def run_bot():
     load_scrip_master()
 
     send_telegram(
-        f"🚀 <b>FINSIDE ZING Institutional v3.3 Active!</b>\n"
-        f"⏱️ <b>Entry Window:</b> 9:30 AM – 3:00 PM | 10m Entry + 15m Trend (24 &lt; ADX ≤ 42)\n"
+        f"🚀 <b>FINSIDE ZING Institutional v3.4 Active!</b>\n"
+        f"⚡ <b>New Engines:</b> ORB (9:15–9:45 AM Breakout) + Hybrid Trend (ADX ≥ 20, No Upper Cap)\n"
         f"🛡️ <b>Smart 2+1 & Profit-Lock:</b> 2 Morning SL + 1 Afternoon SL (Locks at 1 SL if Morning Profit ≥ ₹1,500)\n"
-        f"📲 <b>Broker Calls Mode:</b> Watchlist Only (Send <code>/angel &lt;call&gt;</code> on-demand anytime — Max 2/day)"
+        f"🔒 <b>API Guard:</b> On-demand <code>/angel</code> rejects stale NEUTRAL/ADX 0.0 checks"
     )
 
     last_scan_min = -1
