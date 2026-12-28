@@ -17,21 +17,6 @@
       "decimals": 2,
       "trailed_to_cost": false,
       "opened_at": "2026-12-28 11:15 IST"
-    },
-    {
-      "symbol": "GBP/USD",
-      "direction": "SELL",
-      "strategy": "Supertrend + Prime Scalper",
-      "session": "London Session \ud83c\uddec\ud83c\udde7",
-      "entry": 1.27745,
-      "sl": 1.27852,
-      "tp1": 1.27638,
-      "tp2": 1.27584,
-      "risk_amt": 89.82,
-      "rr_mult": 1.5,
-      "decimals": 5,
-      "trailed_to_cost": false,
-      "opened_at": "2026-12-28 12:35 IST"
     }
   ],
   "closed_trades": [
@@ -1872,6 +1857,25 @@
       "pnl": -90.73,
       "result": "SL_HIT",
       "closed_at": "2026-12-28 07:16 IST"
+    },
+    {
+      "symbol": "GBP/USD",
+      "direction": "SELL",
+      "strategy": "Supertrend + Prime Scalper",
+      "session": "London Session \ud83c\uddec\ud83c\udde7",
+      "entry": 1.27745,
+      "sl": 1.27745,
+      "tp1": 1.27638,
+      "tp2": 1.27584,
+      "risk_amt": 89.82,
+      "rr_mult": 1.5,
+      "decimals": 5,
+      "trailed_to_cost": true,
+      "opened_at": "2026-12-28 12:35 IST",
+      "exit_price": 1.27584,
+      "pnl": 134.73,
+      "result": "TARGET_HIT",
+      "closed_at": "2026-12-28 12:46 IST"
     }
   ],
   "last_prices": {
@@ -1880,7 +1884,7 @@
     "GBP/USD": 1.29849,
     "USD/JPY": 161.34869
   },
-  "capital": 8982.0,
+  "capital": 9116.73,
   "initial_capital": 10000.0,
   "last_signal_candle": {
     "USD/JPY": "2026-12-28 08:00:00",
