@@ -1,4 +1,4 @@
-name: FINSIDE ZING Institutional v3.3
+name: FINSIDE ZING Institutional v3.4
 
 on:
   schedule:
@@ -37,7 +37,7 @@ jobs:
           pip install --upgrade pip
           pip install smartapi-python pyotp pytz requests numpy pandas openpyxl logzero websocket-client
 
-      - name: Run FINSIDE ZING v3.3
+      - name: Run FINSIDE ZING v3.4
         env:
           ANGEL_API_KEY: ${{ secrets.ANGEL_API_KEY }}
           ANGEL_CLIENT_ID: ${{ secrets.ANGEL_CLIENT_ID }}
