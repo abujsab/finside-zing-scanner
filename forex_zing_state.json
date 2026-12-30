@@ -24,13 +24,13 @@
       "strategy": "1H Trend + 15M EMA Cross",
       "session": "London Session \ud83c\uddec\ud83c\udde7",
       "entry": 3551.58,
-      "sl": 3559.01,
+      "sl": 3551.58,
       "tp1": 3544.15,
       "tp2": 3540.43,
       "risk_amt": 88.82,
       "rr_mult": 1.5,
       "decimals": 2,
-      "trailed_to_cost": false,
+      "trailed_to_cost": true,
       "opened_at": "2026-12-30 14:50 IST"
     }
   ],
@@ -2119,19 +2119,19 @@
   "htf_cache": {
     "XAU/USD": {
       "trend": "BEAR",
-      "updated_at": 1798624845.8935132
+      "updated_at": 1798628451.170728
     },
     "EUR/USD": {
       "trend": "BEAR",
-      "updated_at": 1798624862.1157258
+      "updated_at": 1798628467.407679
     },
     "GBP/USD": {
       "trend": "BEAR",
-      "updated_at": 1798624878.3746445
+      "updated_at": 1798628483.6724007
     },
     "USD/JPY": {
       "trend": "BEAR",
-      "updated_at": 1798624894.613983
+      "updated_at": 1798628499.8972685
     }
   },
   "daily_sl_date": "2026-12-12",
