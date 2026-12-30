@@ -24,13 +24,13 @@
       "strategy": "1H Trend + 15M EMA Cross",
       "session": "London Session \ud83c\uddec\ud83c\udde7",
       "entry": 1.27297,
-      "sl": 1.27397,
+      "sl": 1.27297,
       "tp1": 1.27197,
       "tp2": 1.27147,
       "risk_amt": 86.23,
       "rr_mult": 1.5,
       "decimals": 5,
-      "trailed_to_cost": false,
+      "trailed_to_cost": true,
       "opened_at": "2026-12-30 12:00 IST"
     }
   ],
