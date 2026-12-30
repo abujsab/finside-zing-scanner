@@ -9,13 +9,13 @@
       "strategy": "1H Trend + 15M EMA Cross",
       "session": "London-NY Overlap \ud83d\udd25",
       "entry": 3527.73,
-      "sl": 3538.8,
+      "sl": 3527.73,
       "tp1": 3516.66,
       "tp2": 3511.12,
       "risk_amt": 90.58,
       "rr_mult": 1.5,
       "decimals": 2,
-      "trailed_to_cost": false,
+      "trailed_to_cost": true,
       "opened_at": "2026-12-30 21:50 IST"
     }
   ],
