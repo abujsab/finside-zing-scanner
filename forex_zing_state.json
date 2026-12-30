@@ -2,23 +2,7 @@
   "balance": 11396.49,
   "paused": false,
   "last_update_id": 604215597,
-  "open_trades": [
-    {
-      "symbol": "XAU/USD",
-      "direction": "SELL",
-      "strategy": "1H Trend + 15M EMA Cross",
-      "session": "London-NY Overlap \ud83d\udd25",
-      "entry": 3527.73,
-      "sl": 3527.73,
-      "tp1": 3516.66,
-      "tp2": 3511.12,
-      "risk_amt": 90.58,
-      "rr_mult": 1.5,
-      "decimals": 2,
-      "trailed_to_cost": true,
-      "opened_at": "2026-12-30 21:50 IST"
-    }
-  ],
+  "open_trades": [],
   "closed_trades": [
     {
       "pair": "EUR/USD",
@@ -2180,6 +2164,25 @@
       "pnl": -90.58,
       "result": "SL_HIT",
       "closed_at": "2026-12-30 21:55 IST"
+    },
+    {
+      "symbol": "XAU/USD",
+      "direction": "SELL",
+      "strategy": "1H Trend + 15M EMA Cross",
+      "session": "London-NY Overlap \ud83d\udd25",
+      "entry": 3527.73,
+      "sl": 3527.73,
+      "tp1": 3516.66,
+      "tp2": 3511.12,
+      "risk_amt": 90.58,
+      "rr_mult": 1.5,
+      "decimals": 2,
+      "trailed_to_cost": true,
+      "opened_at": "2026-12-30 21:50 IST",
+      "exit_price": 3527.73,
+      "pnl": 0.0,
+      "result": "BREAKEVEN_EXIT",
+      "closed_at": "2026-12-31 00:31 IST"
     }
   ],
   "last_prices": {
@@ -2199,19 +2202,19 @@
   "htf_cache": {
     "XAU/USD": {
       "trend": "BEAR",
-      "updated_at": 1798653660.120155
+      "updated_at": 1798657257.458718
     },
     "EUR/USD": {
       "trend": "BEAR",
-      "updated_at": 1798653676.3505778
+      "updated_at": 1798657273.5303414
     },
     "GBP/USD": {
       "trend": "BEAR",
-      "updated_at": 1798653692.4516304
+      "updated_at": 1798657289.6102548
     },
     "USD/JPY": {
       "trend": "BEAR",
-      "updated_at": 1798653708.545857
+      "updated_at": 1798657305.9243238
     }
   },
   "daily_sl_date": "2026-12-12",
