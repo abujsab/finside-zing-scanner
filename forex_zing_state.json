@@ -2244,15 +2244,15 @@
     },
     "EUR/USD": {
       "trend": "BEAR",
-      "updated_at": 1798750887.4054456
+      "updated_at": 1798754493.4730499
     },
     "GBP/USD": {
       "trend": "BEAR",
-      "updated_at": 1798750903.530468
+      "updated_at": 1798754529.6373703
     },
     "USD/JPY": {
       "trend": "BULL",
-      "updated_at": 1798750919.671655
+      "updated_at": 1798754545.8541825
     }
   },
   "daily_sl_date": "2026-12-12",
