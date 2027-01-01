@@ -17,21 +17,6 @@
       "decimals": 2,
       "trailed_to_cost": false,
       "opened_at": "2027-01-01 09:15 IST"
-    },
-    {
-      "symbol": "USD/JPY",
-      "direction": "BUY",
-      "strategy": "Supertrend + Prime Scalper",
-      "session": "Asian / Sydney Session \ud83c\udf0f",
-      "entry": 163.045,
-      "sl": 162.908,
-      "tp1": 163.182,
-      "tp2": 163.25,
-      "risk_amt": 87.88,
-      "rr_mult": 1.5,
-      "decimals": 3,
-      "trailed_to_cost": false,
-      "opened_at": "2027-01-01 09:15 IST"
     }
   ],
   "closed_trades": [
@@ -2252,6 +2237,25 @@
       "pnl": -89.67,
       "result": "SL_HIT",
       "closed_at": "2026-12-31 16:01 IST"
+    },
+    {
+      "symbol": "USD/JPY",
+      "direction": "BUY",
+      "strategy": "Supertrend + Prime Scalper",
+      "session": "Asian / Sydney Session \ud83c\udf0f",
+      "entry": 163.045,
+      "sl": 163.045,
+      "tp1": 163.182,
+      "tp2": 163.25,
+      "risk_amt": 87.88,
+      "rr_mult": 1.5,
+      "decimals": 3,
+      "trailed_to_cost": true,
+      "opened_at": "2027-01-01 09:15 IST",
+      "exit_price": 163.25,
+      "pnl": 131.82,
+      "result": "TARGET_HIT",
+      "closed_at": "2027-01-01 11:01 IST"
     }
   ],
   "last_prices": {
@@ -2260,7 +2264,7 @@
     "GBP/USD": 1.29849,
     "USD/JPY": 161.34869
   },
-  "capital": 8787.96,
+  "capital": 8919.78,
   "initial_capital": 10000.0,
   "last_signal_candle": {
     "USD/JPY": "2027-01-01 14:15:00",
